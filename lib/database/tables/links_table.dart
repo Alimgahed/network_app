@@ -1,0 +1,13 @@
+import 'package:drift/drift.dart';
+
+/// Drift table definition for monitored network links.
+class Links extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+  TextColumn get ipAddress => text()();
+  TextColumn get site => text()();
+  TextColumn get type => text()();
+  IntColumn get interval => integer()();
+  TextColumn get notes => text().withDefault(const Constant(''))();
+  DateTimeColumn get createdAt => dateTime()();
+}
