@@ -697,6 +697,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checking...'**
   String get checking;
+
+  /// No description provided for @backupDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup Database'**
+  String get backupDatabase;
+
+  /// No description provided for @restoreDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore Database'**
+  String get restoreDatabase;
+
+  /// No description provided for @backupSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup created successfully'**
+  String get backupSuccess;
+
+  /// No description provided for @backupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to create backup'**
+  String get backupFailed;
+
+  /// No description provided for @restoreSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Database restored successfully. Please restart the app.'**
+  String get restoreSuccess;
+
+  /// No description provided for @restoreFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to restore database'**
+  String get restoreFailed;
+
+  /// No description provided for @ping.
+  ///
+  /// In en, this message translates to:
+  /// **'Ping'**
+  String get ping;
+
+  /// No description provided for @disableNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable Notifications'**
+  String get disableNotification;
+
+  /// No description provided for @enableNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Notifications'**
+  String get enableNotification;
+
+  /// No description provided for @clearDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Database'**
+  String get clearDatabase;
+
+  /// No description provided for @confirmClearDatabase.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete all data from the database?'**
+  String get confirmClearDatabase;
+
+  /// No description provided for @clearSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Database cleared successfully'**
+  String get clearSuccess;
+
+  /// No description provided for @clearFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to clear database'**
+  String get clearFailed;
 }
 
 class _AppLocalizationsDelegate

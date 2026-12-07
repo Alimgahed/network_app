@@ -171,6 +171,7 @@ class LinkLocalDataSource {
     required String type,
     required int interval,
     String notes = '',
+    bool notificationsEnabled = true,
   }) {
     return _db.insertLink(
       LinkModel.toCompanion(
@@ -180,6 +181,7 @@ class LinkLocalDataSource {
         type: type,
         interval: interval,
         notes: notes,
+        notificationsEnabled: notificationsEnabled,
       ),
     );
   }
@@ -192,6 +194,7 @@ class LinkLocalDataSource {
     required String type,
     required int interval,
     String notes = '',
+    bool notificationsEnabled = true,
   }) async {
     final existing = await _db.getLinkById(id);
     if (existing == null) return;
@@ -205,6 +208,7 @@ class LinkLocalDataSource {
         type: type,
         interval: interval,
         notes: notes,
+        notificationsEnabled: notificationsEnabled,
       ),
     );
   }

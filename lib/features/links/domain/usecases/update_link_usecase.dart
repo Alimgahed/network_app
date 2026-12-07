@@ -16,6 +16,7 @@ class UpdateLinkUseCase {
     required String type,
     required int interval,
     String notes = '',
+    bool notificationsEnabled = true,
   }) {
     if (name.trim().isEmpty || ipAddress.trim().isEmpty) {
       throw ArgumentError('Name and IP are required');
@@ -34,6 +35,7 @@ class UpdateLinkUseCase {
       type: type,
       interval: interval,
       notes: notes.trim(),
+      notificationsEnabled: notificationsEnabled,
     );
   }
 }

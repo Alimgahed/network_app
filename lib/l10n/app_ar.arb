@@ -99,5 +99,18 @@
   "trace": "تتبع المسار",
   "viewDetails": "عرض التفاصيل",
   "checkNow": "فحص الآن",
-  "checking": "جاري الفحص..."
+  "checking": "جاري الفحص...",
+  "backupDatabase": "نسخ احتياطي لقاعدة البيانات",
+  "restoreDatabase": "استعادة قاعدة البيانات",
+  "backupSuccess": "تم إنشاء النسخة الاحتياطية بنجاح",
+  "backupFailed": "فشل في إنشاء النسخة الاحتياطية",
+  "restoreSuccess": "تمت استعادة قاعدة البيانات بنجاح. يرجى إعادة تشغيل التطبيق.",
+  "restoreFailed": "فشل في استعادة قاعدة البيانات",
+  "ping": "فحص اتصال (Ping)",
+  "disableNotification": "إلغاء الإشعارات",
+  "enableNotification": "تفعيل الإشعارات",
+  "clearDatabase": "مسح قاعدة البيانات",
+  "confirmClearDatabase": "هل أنت متأكد من أنك تريد حذف جميع البيانات من قاعدة البيانات؟",
+  "clearSuccess": "تم مسح قاعدة البيانات بنجاح",
+  "clearFailed": "فشل في مسح قاعدة البيانات"
 }

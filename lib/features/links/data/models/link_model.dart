@@ -28,6 +28,7 @@ class LinkModel {
       lastLatency: latency,
       lastCheck: lastCheck,
       uptimePercentage: uptimePercentage,
+      notificationsEnabled: link.notificationsEnabled,
     );
   }
 
@@ -38,6 +39,7 @@ class LinkModel {
     required String type,
     required int interval,
     String notes = '',
+    bool notificationsEnabled = true,
     int? id,
     DateTime? createdAt,
   }) {
@@ -49,6 +51,7 @@ class LinkModel {
       type: drift.Value(type),
       interval: drift.Value(interval),
       notes: drift.Value(notes),
+      notificationsEnabled: drift.Value(notificationsEnabled),
       createdAt: drift.Value(createdAt ?? DateTime.now()),
     );
   }

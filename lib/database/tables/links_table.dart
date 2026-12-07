@@ -10,4 +10,5 @@ class Links extends Table {
   IntColumn get interval => integer()();
   TextColumn get notes => text().withDefault(const Constant(''))();
   DateTimeColumn get createdAt => dateTime()();
+  BoolColumn get notificationsEnabled => boolean().withDefault(const Constant(true))();
 }

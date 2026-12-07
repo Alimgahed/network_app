@@ -18,7 +18,10 @@ class SettingsRepositoryImpl implements SettingsRepository {
   }
 
   @override
-  Stream<AppSettingsEntity> watchSettings() => _controller.stream;
+  Stream<AppSettingsEntity> watchSettings() async* {
+    yield await _dataSource.load();
+    yield* _controller.stream;
+  }
 
   @override
   Future<AppSettingsEntity> getSettings() => _dataSource.load();

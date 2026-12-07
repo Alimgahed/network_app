@@ -34,6 +34,7 @@ class LinkRepositoryImpl implements LinkRepository {
     required String type,
     required int interval,
     String notes = '',
+    bool notificationsEnabled = true,
   }) =>
       _dataSource.insertLink(
         name: name,
@@ -42,6 +43,7 @@ class LinkRepositoryImpl implements LinkRepository {
         type: type,
         interval: interval,
         notes: notes,
+        notificationsEnabled: notificationsEnabled,
       );
 
   @override
@@ -53,6 +55,7 @@ class LinkRepositoryImpl implements LinkRepository {
     required String type,
     required int interval,
     String notes = '',
+    bool notificationsEnabled = true,
   }) =>
       _dataSource.updateLink(
         id: id,
@@ -62,6 +65,7 @@ class LinkRepositoryImpl implements LinkRepository {
         type: type,
         interval: interval,
         notes: notes,
+        notificationsEnabled: notificationsEnabled,
       );
 
   @override

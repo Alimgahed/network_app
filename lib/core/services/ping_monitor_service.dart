@@ -28,6 +28,7 @@ class PingMonitorService {
 
   final Map<int, Timer> _timers = {};
   final Map<int, LinkStatus> _lastKnownStatus = {};
+  final Set<int> _activePings = {};
   bool _running = false;
 
   bool get isRunning => _running;
@@ -98,47 +99,56 @@ class PingMonitorService {
   }) async {
     if (!force && (!_running || !_settings.cached.monitoringEnabled)) return;
 
-    final result = await _pingService.ping(ip);
-    final threshold = _settings.cached.highLatencyThresholdMs;
+    if (_activePings.contains(linkId)) return;
+    _activePings.add(linkId);
 
-    LinkStatus status;
-    if (!result.isReachable) {
-      status = LinkStatus.offline;
-    } else if (result.latencyMs != null && result.latencyMs! > threshold) {
-      status = LinkStatus.highLatency;
-    } else {
-      status = LinkStatus.online;
-    }
+    try {
+      final result = await _pingService.ping(ip);
+      final threshold = _settings.cached.highLatencyThresholdMs;
 
-    await _db.insertPingLog(
-      PingLogsCompanion(
-        linkId: drift.Value(linkId),
-        latency: drift.Value(result.latencyMs),
-        status: drift.Value(status.name),
-        timestamp: drift.Value(DateTime.now()),
-      ),
-    );
+      LinkStatus status;
+      if (!result.isReachable) {
+        status = LinkStatus.offline;
+      } else if (result.latencyMs != null && result.latencyMs! > threshold) {
+        status = LinkStatus.highLatency;
+      } else {
+        status = LinkStatus.online;
+      }
 
-    final previous = _lastKnownStatus[linkId];
-    if (previous != null && previous != status) {
-      await _handleStatusChange(
-        linkId: linkId,
-        linkName: name,
-        ip: ip,
-        previous: previous,
-        current: status,
+      await _db.insertPingLog(
+        PingLogsCompanion(
+          linkId: drift.Value(linkId),
+          latency: drift.Value(result.latencyMs),
+          status: drift.Value(status.name),
+          timestamp: drift.Value(DateTime.now()),
+        ),
       );
-    } else if (previous == null && status == LinkStatus.offline) {
-      await _handleStatusChange(
-        linkId: linkId,
-        linkName: name,
-        ip: ip,
-        previous: LinkStatus.unknown,
-        current: status,
-      );
-    }
 
-    _lastKnownStatus[linkId] = status;
+      final previous = _lastKnownStatus[linkId];
+      if (previous != null && previous != status) {
+        _lastKnownStatus[linkId] = status;
+        await _handleStatusChange(
+          linkId: linkId,
+          linkName: name,
+          ip: ip,
+          previous: previous,
+          current: status,
+        );
+      } else if (previous == null && status == LinkStatus.offline) {
+        _lastKnownStatus[linkId] = status;
+        await _handleStatusChange(
+          linkId: linkId,
+          linkName: name,
+          ip: ip,
+          previous: LinkStatus.unknown,
+          current: status,
+        );
+      } else {
+        _lastKnownStatus[linkId] = status;
+      }
+    } finally {
+      _activePings.remove(linkId);
+    }
   }
 
   Future<void> _handleStatusChange({
@@ -148,10 +158,15 @@ class PingMonitorService {
     required LinkStatus previous,
     required LinkStatus current,
   }) async {
+    final link = await _db.getLinkById(linkId);
+    if (link == null) return;
+
     final wasReachable = previous.isReachable;
     final isReachable = current.isReachable;
+    final shouldNotify = _settings.cached.notificationsEnabled && link.notificationsEnabled;
+    final isInitialOffline = previous == LinkStatus.unknown && current == LinkStatus.offline;
 
-    if (wasReachable && !isReachable) {
+    if ((wasReachable && !isReachable) || isInitialOffline) {
       await _db.insertOutage(
         OutagesCompanion(
           linkId: drift.Value(linkId),
@@ -165,7 +180,7 @@ class PingMonitorService {
           message: '$linkName ($ip) went offline',
         ),
       );
-      if (_settings.cached.notificationsEnabled) {
+      if (shouldNotify) {
         await _notificationService.showLinkDown(
           linkName: linkName,
           ipAddress: ip,
@@ -185,7 +200,7 @@ class PingMonitorService {
           message: '$linkName ($ip) is back online',
         ),
       );
-      if (_settings.cached.notificationsEnabled) {
+      if (shouldNotify) {
         await _notificationService.showLinkUp(
           linkName: linkName,
           ipAddress: ip,

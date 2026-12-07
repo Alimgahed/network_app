@@ -16,6 +16,7 @@ class LinkEntity extends Equatable {
     this.lastLatency,
     this.lastCheck,
     this.uptimePercentage = 100,
+    this.notificationsEnabled = true,
   });
 
   final int id;
@@ -30,6 +31,7 @@ class LinkEntity extends Equatable {
   final double? lastLatency;
   final DateTime? lastCheck;
   final double uptimePercentage;
+  final bool notificationsEnabled;
 
   LinkEntity copyWith({
     int? id,
@@ -44,6 +46,7 @@ class LinkEntity extends Equatable {
     double? lastLatency,
     DateTime? lastCheck,
     double? uptimePercentage,
+    bool? notificationsEnabled,
   }) {
     return LinkEntity(
       id: id ?? this.id,
@@ -58,6 +61,7 @@ class LinkEntity extends Equatable {
       lastLatency: lastLatency ?? this.lastLatency,
       lastCheck: lastCheck ?? this.lastCheck,
       uptimePercentage: uptimePercentage ?? this.uptimePercentage,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     );
   }
 
@@ -75,5 +79,6 @@ class LinkEntity extends Equatable {
         lastLatency,
         lastCheck,
         uptimePercentage,
+        notificationsEnabled,
       ];
 }

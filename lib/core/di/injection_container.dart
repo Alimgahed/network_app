@@ -1,4 +1,5 @@
 import 'package:get_it/get_it.dart';
+import 'package:network_app/core/services/backup_service.dart';
 import 'package:network_app/core/services/notification_service.dart';
 import 'package:network_app/core/services/ping_monitor_service.dart';
 import 'package:network_app/core/services/ping_service.dart';
@@ -47,6 +48,7 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(TraceService.new);
   sl.registerLazySingleton(NotificationService.new);
   sl.registerLazySingleton(SettingsLocalDataSource.new);
+  sl.registerLazySingleton(() => BackupService(sl()));
 
   // Data sources
   sl.registerLazySingleton<LinkLocalDataSource>(

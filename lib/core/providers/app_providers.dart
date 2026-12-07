@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:network_app/core/di/injection_container.dart';
+import 'package:network_app/core/services/backup_service.dart';
 import 'package:network_app/core/services/ping_monitor_service.dart';
 import 'package:network_app/features/dashboard/domain/entities/dashboard_stats_entity.dart';
 import 'package:network_app/features/dashboard/domain/repositories/dashboard_repository.dart';
@@ -27,6 +28,7 @@ final deleteLinkUseCaseProvider = Provider<DeleteLinkUseCase>((ref) => sl());
 
 // Monitoring
 final pingMonitorProvider = Provider<PingMonitorService>((ref) => sl());
+final backupServiceProvider = Provider<BackupService>((ref) => sl());
 
 // Streams
 final linksStreamProvider = StreamProvider<List<LinkEntity>>((ref) {

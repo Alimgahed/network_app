@@ -309,4 +309,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get checking => 'Checking...';
+
+  @override
+  String get backupDatabase => 'Backup Database';
+
+  @override
+  String get restoreDatabase => 'Restore Database';
+
+  @override
+  String get backupSuccess => 'Backup created successfully';
+
+  @override
+  String get backupFailed => 'Failed to create backup';
+
+  @override
+  String get restoreSuccess =>
+      'Database restored successfully. Please restart the app.';
+
+  @override
+  String get restoreFailed => 'Failed to restore database';
+
+  @override
+  String get ping => 'Ping';
+
+  @override
+  String get disableNotification => 'Disable Notifications';
+
+  @override
+  String get enableNotification => 'Enable Notifications';
+
+  @override
+  String get clearDatabase => 'Clear Database';
+
+  @override
+  String get confirmClearDatabase =>
+      'Are you sure you want to delete all data from the database?';
+
+  @override
+  String get clearSuccess => 'Database cleared successfully';
+
+  @override
+  String get clearFailed => 'Failed to clear database';
 }

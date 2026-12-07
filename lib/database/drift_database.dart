@@ -1,15 +1,12 @@
 import 'dart:io';
-
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
-
 import 'package:network_app/database/tables/events_table.dart';
 import 'package:network_app/database/tables/links_table.dart';
 import 'package:network_app/database/tables/outages_table.dart';
 import 'package:network_app/database/tables/ping_logs_table.dart';
-
 part 'drift_database.g.dart';
 
 /// Application SQLite database managed by Drift.
@@ -20,7 +17,21 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration {
+    return MigrationStrategy(
+      onCreate: (Migrator m) async {
+        await m.createAll();
+      },
+      onUpgrade: (Migrator m, int from, int to) async {
+        if (from < 2) {
+          await m.addColumn(links, links.notificationsEnabled);
+        }
+      },
+    );
+  }
 
   // --- Links ---
 
@@ -41,7 +52,8 @@ class AppDatabase extends _$AppDatabase {
 
   // --- Ping Logs ---
 
-  Future<int> insertPingLog(PingLogsCompanion log) => into(pingLogs).insert(log);
+  Future<int> insertPingLog(PingLogsCompanion log) =>
+      into(pingLogs).insert(log);
 
   Future<PingLog?> getLatestPingLog(int linkId) =>
       (select(pingLogs)
@@ -58,11 +70,12 @@ class AppDatabase extends _$AppDatabase {
           .watchSingleOrNull();
 
   Future<double?> getAverageLatency(int linkId, {int limit = 100}) async {
-    final logs = await (select(pingLogs)
-          ..where((p) => p.linkId.equals(linkId) & p.latency.isNotNull())
-          ..orderBy([(p) => OrderingTerm.desc(p.timestamp)])
-          ..limit(limit))
-        .get();
+    final logs =
+        await (select(pingLogs)
+              ..where((p) => p.linkId.equals(linkId) & p.latency.isNotNull())
+              ..orderBy([(p) => OrderingTerm.desc(p.timestamp)])
+              ..limit(limit))
+            .get();
     if (logs.isEmpty) return null;
     final sum = logs.fold<double>(0, (acc, log) => acc + (log.latency ?? 0));
     return sum / logs.length;
@@ -72,13 +85,16 @@ class AppDatabase extends _$AppDatabase {
     final allLinks = await getAllLinks();
     var deleted = 0;
     for (final link in allLinks) {
-      final logs = await (select(pingLogs)
-            ..where((p) => p.linkId.equals(link.id))
-            ..orderBy([(p) => OrderingTerm.desc(p.timestamp)]))
-          .get();
+      final logs =
+          await (select(pingLogs)
+                ..where((p) => p.linkId.equals(link.id))
+                ..orderBy([(p) => OrderingTerm.desc(p.timestamp)]))
+              .get();
       if (logs.length > keepPerLink) {
         final toDelete = logs.skip(keepPerLink).map((l) => l.id).toList();
-        deleted += await (delete(pingLogs)..where((p) => p.id.isIn(toDelete))).go();
+        deleted += await (delete(
+          pingLogs,
+        )..where((p) => p.id.isIn(toDelete))).go();
       }
     }
     return deleted;
@@ -114,7 +130,8 @@ class AppDatabase extends _$AppDatabase {
 
   // --- Outages ---
 
-  Future<int> insertOutage(OutagesCompanion outage) => into(outages).insert(outage);
+  Future<int> insertOutage(OutagesCompanion outage) =>
+      into(outages).insert(outage);
 
   Future<int> closeOutage(int outageId, DateTime upTime, int durationSeconds) =>
       (update(outages)..where((o) => o.id.equals(outageId))).write(
@@ -132,7 +149,9 @@ class AppDatabase extends _$AppDatabase {
           .getSingleOrNull();
 
   Future<int> countOutages(int linkId) async {
-    final rows = await (select(outages)..where((o) => o.linkId.equals(linkId))).get();
+    final rows = await (select(
+      outages,
+    )..where((o) => o.linkId.equals(linkId))).get();
     return rows.length;
   }
 
@@ -141,12 +160,27 @@ class AppDatabase extends _$AppDatabase {
             ..where((o) => o.linkId.equals(linkId))
             ..orderBy([(o) => OrderingTerm.desc(o.downTime)]))
           .get();
+
+  // --- Database Management ---
+
+  Future<void> clearAllData() async {
+    await transaction(() async {
+      await delete(pingLogs).go();
+      await delete(events).go();
+      await delete(outages).go();
+      await delete(links).go();
+    });
+  }
+}
+
+Future<File> getDatabaseFile() async {
+  final dir = await getApplicationSupportDirectory();
+  return File(p.join(dir.path, 'network_monitor.db'));
 }
 
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
-    final dir = await getApplicationSupportDirectory();
-    final file = File(p.join(dir.path, 'network_monitor.db'));
+    final file = await getDatabaseFile();
     return NativeDatabase.createInBackground(file);
   });
 }

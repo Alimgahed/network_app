@@ -307,4 +307,45 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get checking => 'جاري الفحص...';
+
+  @override
+  String get backupDatabase => 'نسخ احتياطي لقاعدة البيانات';
+
+  @override
+  String get restoreDatabase => 'استعادة قاعدة البيانات';
+
+  @override
+  String get backupSuccess => 'تم إنشاء النسخة الاحتياطية بنجاح';
+
+  @override
+  String get backupFailed => 'فشل في إنشاء النسخة الاحتياطية';
+
+  @override
+  String get restoreSuccess =>
+      'تمت استعادة قاعدة البيانات بنجاح. يرجى إعادة تشغيل التطبيق.';
+
+  @override
+  String get restoreFailed => 'فشل في استعادة قاعدة البيانات';
+
+  @override
+  String get ping => 'فحص اتصال (Ping)';
+
+  @override
+  String get disableNotification => 'إلغاء الإشعارات';
+
+  @override
+  String get enableNotification => 'تفعيل الإشعارات';
+
+  @override
+  String get clearDatabase => 'مسح قاعدة البيانات';
+
+  @override
+  String get confirmClearDatabase =>
+      'هل أنت متأكد من أنك تريد حذف جميع البيانات من قاعدة البيانات؟';
+
+  @override
+  String get clearSuccess => 'تم مسح قاعدة البيانات بنجاح';
+
+  @override
+  String get clearFailed => 'فشل في مسح قاعدة البيانات';
 }

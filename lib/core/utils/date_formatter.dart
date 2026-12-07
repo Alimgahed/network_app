@@ -5,11 +5,19 @@ class DateFormatter {
   DateFormatter._();
 
   static String formatDateTime(DateTime dateTime, {String? locale}) {
-    return DateFormat('yyyy-MM-dd HH:mm:ss', locale).format(dateTime);
+    try {
+      return DateFormat('yyyy-MM-dd HH:mm:ss', locale).format(dateTime);
+    } catch (_) {
+      return DateFormat('yyyy-MM-dd HH:mm:ss', 'en').format(dateTime);
+    }
   }
 
   static String formatTime(DateTime dateTime, {String? locale}) {
-    return DateFormat('HH:mm:ss', locale).format(dateTime);
+    try {
+      return DateFormat('HH:mm:ss', locale).format(dateTime);
+    } catch (_) {
+      return DateFormat('HH:mm:ss', 'en').format(dateTime);
+    }
   }
 
   static String formatRelative(DateTime dateTime) {

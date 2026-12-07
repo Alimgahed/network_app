@@ -8,10 +8,5 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initDependencies();
   await sl<PingMonitorService>().start();
-
-  runApp(
-    const ProviderScope(
-      child: NetworkMonitorApp(),
-    ),
-  );
+  runApp(const ProviderScope(child: NetworkMonitorApp()));
 }

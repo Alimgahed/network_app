@@ -99,5 +99,18 @@
   "trace": "Trace",
   "viewDetails": "View details",
   "checkNow": "Check Now",
-  "checking": "Checking..."
+  "checking": "Checking...",
+  "backupDatabase": "Backup Database",
+  "restoreDatabase": "Restore Database",
+  "backupSuccess": "Backup created successfully",
+  "backupFailed": "Failed to create backup",
+  "restoreSuccess": "Database restored successfully. Please restart the app.",
+  "restoreFailed": "Failed to restore database",
+  "ping": "Ping",
+  "disableNotification": "Disable Notifications",
+  "enableNotification": "Enable Notifications",
+  "clearDatabase": "Clear Database",
+  "confirmClearDatabase": "Are you sure you want to delete all data from the database?",
+  "clearSuccess": "Database cleared successfully",
+  "clearFailed": "Failed to clear database"
 }

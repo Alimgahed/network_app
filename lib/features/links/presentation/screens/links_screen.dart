@@ -9,11 +9,12 @@ import 'package:network_app/core/widgets/empty_state.dart';
 import 'package:network_app/core/widgets/error_state.dart';
 import 'package:network_app/core/widgets/page_header.dart';
 import 'package:network_app/core/widgets/skeleton_loader.dart';
-import 'package:network_app/core/widgets/status_indicator.dart';
 import 'package:network_app/features/links/domain/entities/link_entity.dart';
 import 'package:network_app/features/links/presentation/widgets/link_form_dialog.dart';
+import 'package:network_app/features/links/presentation/widgets/link_ping_dialog.dart';
 import 'package:network_app/features/links/presentation/widgets/link_trace_dialog.dart';
 import 'package:network_app/l10n/app_localizations.dart';
+import 'package:network_app/core/services/email_service.dart';
 
 enum _LinkSortField { name, site }
 
@@ -39,7 +40,8 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
     super.dispose();
   }
 
-  String _statusLabel(LinkStatus status, AppLocalizations l10n) => switch (status) {
+  String _statusLabel(LinkStatus status, AppLocalizations l10n) =>
+      switch (status) {
         LinkStatus.online => l10n.online,
         LinkStatus.offline => l10n.offline,
         LinkStatus.highLatency => l10n.highLatency,
@@ -88,10 +90,8 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
   Future<void> _showTraceDialog(LinkEntity link) async {
     await showDialog<void>(
       context: context,
-      builder: (_) => LinkTraceDialog(
-        linkName: link.name,
-        ipAddress: link.ipAddress,
-      ),
+      builder: (_) =>
+          LinkTraceDialog(linkName: link.name, ipAddress: link.ipAddress),
     );
   }
 
@@ -107,35 +107,215 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
     }
   }
 
-  Widget _actionButton({
-    required IconData icon,
-    required String tooltip,
-    required VoidCallback? onPressed,
-    Color? color,
-    bool loading = false,
-  }) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: IconButton(
-        icon: loading
-            ? SizedBox(
-                width: 16,
-                height: 16,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: color ?? AppColors.primary,
-                ),
-              )
-            : Icon(icon, size: 18, color: color),
-        tooltip: tooltip,
-        onPressed: onPressed,
-        padding: const EdgeInsets.all(6),
-        constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-        visualDensity: VisualDensity.standard,
-        style: IconButton.styleFrom(
-          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  Color _getStatusColor(LinkStatus status) {
+    switch (status) {
+      case LinkStatus.online:
+        return AppColors.success;
+      case LinkStatus.offline:
+        return AppColors.error;
+      case LinkStatus.highLatency:
+        return AppColors.warning;
+      case LinkStatus.unknown:
+        return AppColors.textSecondary;
+    }
+  }
+
+  Widget _buildLinkActionsMenu(LinkEntity link, AppLocalizations l10n) {
+    return PopupMenuButton<String>(
+      icon: const Icon(Icons.more_vert),
+      tooltip: l10n.actions,
+      onSelected: (value) async {
+        switch (value) {
+          case 'details':
+            context.go('/links/${link.id}');
+            break;
+          case 'check':
+            _checkNow(link);
+            break;
+          case 'trace':
+            _showTraceDialog(link);
+            break;
+          case 'ping':
+            _showPingDialog(link);
+            break;
+          case 'notify':
+            await ref
+                .read(updateLinkUseCaseProvider)
+                .call(
+                  id: link.id,
+                  name: link.name,
+                  ipAddress: link.ipAddress,
+                  site: link.site,
+                  type: link.type.name,
+                  interval: link.interval,
+                  notes: link.notes,
+                  notificationsEnabled: !link.notificationsEnabled,
+                );
+            break;
+          case 'report':
+            try {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('جاري إرسال تقرير الإيميل...')),
+                );
+              }
+              final emailBody = '''
+السادة فريق الدعم الفني،
+تحية طيبة وبعد،،،
+
+يرجى التكرم بالعلم أنه قد تم رصد مشكلة فنية في أحد خطوط الربط التابعة لشركة مياه الشرب والصرف الصحي بالمنيا، وتفاصيل الخط كالتالي:
+
+📌 اسم خط الربط: ${link.name}
+🌐 عنوان الـ IP للخط: ${link.ipAddress}
+⚠️ الحالة الحالية: ${_statusLabel(link.currentStatus, l10n)}
+🕒 وقت رصد المشكلة: ${DateTime.now().toString().split('.')[0]}
+
+برجاء التفضل باتخاذ اللازم نحو الفحص وسرعة حل المشكلة لضمان استقرار الخدمة واستمرارية العمل.
+
+شاكرين لسيادتكم حسن تعاونكم،
+وتفضلوا بقبول فائق الاحترام والتقدير.
+''';
+
+              await EmailService.sendProblemReport(
+                problemDetails: emailBody,
+              );
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('تم إرسال المشكلة بنجاح'),
+                    backgroundColor: Colors.green,
+                  ),
+                );
+              }
+            } catch (e) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('حدث خطأ أثناء إرسال الإيميل'),
+                    backgroundColor: Colors.red,
+                  ),
+                );
+              }
+            }
+            break;
+          case 'edit':
+            _showEditDialog(link);
+            break;
+          case 'delete':
+            _confirmDelete(link);
+            break;
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 'details',
+          child: Row(
+            children: [
+              const Icon(Icons.visibility_outlined, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Text(l10n.viewDetails),
+            ],
+          ),
         ),
-      ),
+        PopupMenuItem(
+          value: 'check',
+          enabled: !_checkingLinkIds.contains(link.id),
+          child: Row(
+            children: [
+              _checkingLinkIds.contains(link.id)
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.network_ping, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Text(l10n.checkNow),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'trace',
+          child: Row(
+            children: [
+              const Icon(Icons.route_outlined, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Text(l10n.trace),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'ping',
+          child: Row(
+            children: [
+              const Icon(Icons.terminal, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Text(l10n.ping),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'notify',
+          child: Row(
+            children: [
+              Icon(
+                link.notificationsEnabled
+                    ? Icons.notifications_off
+                    : Icons.notifications_active,
+                size: 20,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(
+                link.notificationsEnabled
+                    ? l10n.disableNotification
+                    : l10n.enableNotification,
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'report',
+          child: Row(
+            children: [
+              const Icon(Icons.email_outlined, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              const Text('إرسال إيميل بالمشكلة'),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'edit',
+          child: Row(
+            children: [
+              const Icon(Icons.edit_outlined, size: 20),
+              const SizedBox(width: AppSpacing.sm),
+              Text(l10n.edit),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 'delete',
+          child: Row(
+            children: [
+              const Icon(
+                Icons.delete_outline,
+                size: 20,
+                color: AppColors.error,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Text(l10n.delete, style: const TextStyle(color: AppColors.error)),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _showPingDialog(LinkEntity link) async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) =>
+          LinkPingDialog(linkName: link.name, ipAddress: link.ipAddress),
     );
   }
 
@@ -237,8 +417,14 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                   });
                 },
                 itemBuilder: (context) => [
-                  PopupMenuItem(value: _LinkSortField.name, child: Text(l10n.linkName)),
-                  PopupMenuItem(value: _LinkSortField.site, child: Text(l10n.site)),
+                  PopupMenuItem(
+                    value: _LinkSortField.name,
+                    child: Text(l10n.linkName),
+                  ),
+                  PopupMenuItem(
+                    value: _LinkSortField.site,
+                    child: Text(l10n.site),
+                  ),
                 ],
                 child: Chip(
                   avatar: Icon(
@@ -283,83 +469,72 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                   description: l10n.clearFilters,
                 );
               }
-              return Padding(
+              return GridView.builder(
                 padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: MediaQuery.of(context).size.width - AppSpacing.lg * 3,
-                      ),
-                      child: DataTable(
-                        showCheckboxColumn: false,
-                        headingRowColor: WidgetStateProperty.all(AppColors.surfaceLight),
-                        columnSpacing: AppSpacing.md,
-                        horizontalMargin: AppSpacing.md,
-                        columns: [
-                          DataColumn(label: Text(l10n.status)),
-                          DataColumn(label: Text(l10n.site)),
-                          DataColumn(label: Text(l10n.actions)),
-                        ],
-                        rows: filtered.map((link) {
-                          return DataRow(
-                            cells: [
-                              DataCell(StatusIndicator(
-                                status: link.currentStatus,
-                                showLabel: true,
-                                label: _statusLabel(link.currentStatus, l10n),
-                              )),
-                              DataCell(
-                                Text(
-                                  link.site,
-                                  style: const TextStyle(fontWeight: FontWeight.w500),
-                                ),
+                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                  maxCrossAxisExtent: 350,
+                  mainAxisSpacing: AppSpacing.md,
+                  crossAxisSpacing: AppSpacing.md,
+                  mainAxisExtent: 80,
+                ),
+                itemCount: filtered.length,
+                itemBuilder: (context, index) {
+                  final link = filtered[index];
+                  return Card(
+                    clipBehavior: Clip.antiAlias,
+                    elevation: 2,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: InkWell(
+                      onTap: () => context.go('/links/${link.id}'),
+                      child: Padding(
+                        padding: const EdgeInsets.only(
+                          left: AppSpacing.md,
+                          right: 4,
+                        ),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: _getStatusColor(link.currentStatus),
                               ),
-                              DataCell(
-                                Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    _actionButton(
-                                      icon: Icons.visibility_outlined,
-                                      tooltip: l10n.viewDetails,
-                                      onPressed: () => context.go('/links/${link.id}'),
+                            ),
+                            const SizedBox(width: AppSpacing.md),
+                            Expanded(
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    link.name,
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
                                     ),
-                                    _actionButton(
-                                      icon: Icons.network_ping,
-                                      tooltip: l10n.checkNow,
-                                      loading: _checkingLinkIds.contains(link.id),
-                                      onPressed: _checkingLinkIds.contains(link.id)
-                                          ? null
-                                          : () => _checkNow(link),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  if (link.lastLatency != null)
+                                    Text(
+                                      '${link.lastLatency!.toStringAsFixed(1)} ${l10n.ms}',
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.bodySmall,
                                     ),
-                                    _actionButton(
-                                      icon: Icons.route_outlined,
-                                      tooltip: l10n.trace,
-                                      onPressed: () => _showTraceDialog(link),
-                                    ),
-                                    _actionButton(
-                                      icon: Icons.edit_outlined,
-                                      tooltip: l10n.edit,
-                                      onPressed: () => _showEditDialog(link),
-                                    ),
-                                    _actionButton(
-                                      icon: Icons.delete_outline,
-                                      tooltip: l10n.delete,
-                                      color: AppColors.error,
-                                      onPressed: () => _confirmDelete(link),
-                                    ),
-                                  ],
-                                ),
+                                ],
                               ),
-                            ],
-                          );
-                        }).toList(),
+                            ),
+                            _buildLinkActionsMenu(link, l10n),
+                          ],
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  );
+                },
               );
             },
           ),

@@ -38,10 +38,17 @@ class PingService {
       'ping',
       ['-c', '1', '-W', '$timeout', host],
     );
-    if (result.exitCode != 0) {
+    
+    final output = result.stdout.toString();
+    final lowerOutput = output.toLowerCase();
+
+    if (result.exitCode != 0 || 
+        lowerOutput.contains('unreachable') || 
+        lowerOutput.contains('unknown host') || 
+        lowerOutput.contains('timeout')) {
       return const PingResult(isReachable: false);
     }
-    final output = result.stdout.toString();
+
     final match = RegExp(r'time[=<](\d+\.?\d*)\s*ms').firstMatch(output);
     if (match != null) {
       return PingResult(
@@ -49,7 +56,7 @@ class PingService {
         latencyMs: double.tryParse(match.group(1)!),
       );
     }
-    return const PingResult(isReachable: true, latencyMs: 0);
+    return const PingResult(isReachable: false);
   }
 
   Future<PingResult> _pingWindows(String host) async {
@@ -57,10 +64,18 @@ class PingService {
       'ping',
       ['-n', '1', '-w', '${AppConstants.pingTimeoutSeconds * 1000}', host],
     );
-    if (result.exitCode != 0) {
+    
+    final output = result.stdout.toString();
+    final lowerOutput = output.toLowerCase();
+
+    if (result.exitCode != 0 || 
+        lowerOutput.contains('unreachable') || 
+        lowerOutput.contains('could not find host') || 
+        lowerOutput.contains('timed out') ||
+        lowerOutput.contains('failure')) {
       return const PingResult(isReachable: false);
     }
-    final output = result.stdout.toString();
+
     final match = RegExp(r'Average = (\d+)ms').firstMatch(output) ??
         RegExp(r'time[=<](\d+)ms').firstMatch(output);
     if (match != null) {
@@ -69,6 +84,24 @@ class PingService {
         latencyMs: double.tryParse(match.group(1)!),
       );
     }
-    return const PingResult(isReachable: true, latencyMs: 0);
+    return const PingResult(isReachable: false);
+  }
+
+  /// Starts a continuous ping and yields the output line by line.
+  Stream<String> pingStream(String host) async* {
+    Process? process;
+    try {
+      if (Platform.isWindows) {
+        process = await Process.start('ping', ['-t', host]);
+      } else {
+        process = await Process.start('ping', [host]);
+      }
+
+      await for (final line in process.stdout.transform(const SystemEncoding().decoder)) {
+        yield line;
+      }
+    } finally {
+      process?.kill();
+    }
   }
 }

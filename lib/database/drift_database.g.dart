@@ -91,6 +91,21 @@ class $LinksTable extends Links with TableInfo<$LinksTable, Link> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _notificationsEnabledMeta = const VerificationMeta(
+    'notificationsEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> notificationsEnabled = GeneratedColumn<bool>(
+    'notifications_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("notifications_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -101,6 +116,7 @@ class $LinksTable extends Links with TableInfo<$LinksTable, Link> {
     interval,
     notes,
     createdAt,
+    notificationsEnabled,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -171,6 +187,12 @@ class $LinksTable extends Links with TableInfo<$LinksTable, Link> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('notifications_enabled')) {
+      context.handle(
+        _notificationsEnabledMeta,
+        notificationsEnabled.isAcceptableOrUnknown(data['notifications_enabled']!, _notificationsEnabledMeta),
+      );
+    }
     return context;
   }
 
@@ -212,6 +234,10 @@ class $LinksTable extends Links with TableInfo<$LinksTable, Link> {
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      notificationsEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}notifications_enabled'],
+      )!,
     );
   }
 
@@ -230,6 +256,7 @@ class Link extends DataClass implements Insertable<Link> {
   final int interval;
   final String notes;
   final DateTime createdAt;
+  final bool notificationsEnabled;
   const Link({
     required this.id,
     required this.name,
@@ -239,6 +266,7 @@ class Link extends DataClass implements Insertable<Link> {
     required this.interval,
     required this.notes,
     required this.createdAt,
+    required this.notificationsEnabled,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -251,6 +279,7 @@ class Link extends DataClass implements Insertable<Link> {
     map['interval'] = Variable<int>(interval);
     map['notes'] = Variable<String>(notes);
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['notifications_enabled'] = Variable<bool>(notificationsEnabled);
     return map;
   }
 
@@ -264,6 +293,7 @@ class Link extends DataClass implements Insertable<Link> {
       interval: Value(interval),
       notes: Value(notes),
       createdAt: Value(createdAt),
+      notificationsEnabled: Value(notificationsEnabled),
     );
   }
 
@@ -281,6 +311,7 @@ class Link extends DataClass implements Insertable<Link> {
       interval: serializer.fromJson<int>(json['interval']),
       notes: serializer.fromJson<String>(json['notes']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      notificationsEnabled: serializer.fromJson<bool>(json['notificationsEnabled']),
     );
   }
   @override
@@ -295,6 +326,7 @@ class Link extends DataClass implements Insertable<Link> {
       'interval': serializer.toJson<int>(interval),
       'notes': serializer.toJson<String>(notes),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'notificationsEnabled': serializer.toJson<bool>(notificationsEnabled),
     };
   }
 
@@ -307,6 +339,7 @@ class Link extends DataClass implements Insertable<Link> {
     int? interval,
     String? notes,
     DateTime? createdAt,
+    bool? notificationsEnabled,
   }) => Link(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -316,6 +349,7 @@ class Link extends DataClass implements Insertable<Link> {
     interval: interval ?? this.interval,
     notes: notes ?? this.notes,
     createdAt: createdAt ?? this.createdAt,
+    notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
   );
   Link copyWithCompanion(LinksCompanion data) {
     return Link(
@@ -327,6 +361,7 @@ class Link extends DataClass implements Insertable<Link> {
       interval: data.interval.present ? data.interval.value : this.interval,
       notes: data.notes.present ? data.notes.value : this.notes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      notificationsEnabled: data.notificationsEnabled.present ? data.notificationsEnabled.value : this.notificationsEnabled,
     );
   }
 
@@ -347,7 +382,7 @@ class Link extends DataClass implements Insertable<Link> {
 
   @override
   int get hashCode =>
-      Object.hash(id, name, ipAddress, site, type, interval, notes, createdAt);
+      Object.hash(id, name, ipAddress, site, type, interval, notes, createdAt, notificationsEnabled);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -359,7 +394,8 @@ class Link extends DataClass implements Insertable<Link> {
           other.type == this.type &&
           other.interval == this.interval &&
           other.notes == this.notes &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.notificationsEnabled == this.notificationsEnabled);
 }
 
 class LinksCompanion extends UpdateCompanion<Link> {
@@ -371,6 +407,7 @@ class LinksCompanion extends UpdateCompanion<Link> {
   final Value<int> interval;
   final Value<String> notes;
   final Value<DateTime> createdAt;
+  final Value<bool> notificationsEnabled;
   const LinksCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -380,6 +417,7 @@ class LinksCompanion extends UpdateCompanion<Link> {
     this.interval = const Value.absent(),
     this.notes = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.notificationsEnabled = const Value.absent(),
   });
   LinksCompanion.insert({
     this.id = const Value.absent(),
@@ -390,6 +428,7 @@ class LinksCompanion extends UpdateCompanion<Link> {
     required int interval,
     this.notes = const Value.absent(),
     required DateTime createdAt,
+    this.notificationsEnabled = const Value.absent(),
   }) : name = Value(name),
        ipAddress = Value(ipAddress),
        site = Value(site),
@@ -405,6 +444,7 @@ class LinksCompanion extends UpdateCompanion<Link> {
     Expression<int>? interval,
     Expression<String>? notes,
     Expression<DateTime>? createdAt,
+    Expression<bool>? notificationsEnabled,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -415,6 +455,7 @@ class LinksCompanion extends UpdateCompanion<Link> {
       if (interval != null) 'interval': interval,
       if (notes != null) 'notes': notes,
       if (createdAt != null) 'created_at': createdAt,
+      if (notificationsEnabled != null) 'notifications_enabled': notificationsEnabled,
     });
   }
 
@@ -427,6 +468,7 @@ class LinksCompanion extends UpdateCompanion<Link> {
     Value<int>? interval,
     Value<String>? notes,
     Value<DateTime>? createdAt,
+    Value<bool>? notificationsEnabled,
   }) {
     return LinksCompanion(
       id: id ?? this.id,
@@ -437,6 +479,7 @@ class LinksCompanion extends UpdateCompanion<Link> {
       interval: interval ?? this.interval,
       notes: notes ?? this.notes,
       createdAt: createdAt ?? this.createdAt,
+      notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     );
   }
 
@@ -466,6 +509,9 @@ class LinksCompanion extends UpdateCompanion<Link> {
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (notificationsEnabled.present) {
+      map['notifications_enabled'] = Variable<bool>(notificationsEnabled.value);
     }
     return map;
   }

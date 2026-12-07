@@ -20,6 +20,7 @@ abstract class LinkRepository {
     required String type,
     required int interval,
     String notes = '',
+    bool notificationsEnabled = true,
   });
 
   Future<void> updateLink({
@@ -30,6 +31,7 @@ abstract class LinkRepository {
     required String type,
     required int interval,
     String notes = '',
+    bool notificationsEnabled = true,
   });
 
   Future<void> deleteLink(int id);
