@@ -9,6 +9,13 @@ class Links extends Table {
   TextColumn get type => text()();
   IntColumn get interval => integer()();
   TextColumn get notes => text().withDefault(const Constant(''))();
+  TextColumn get branchName => text().withDefault(const Constant(''))();
+  TextColumn get branchLlOrder => text().withDefault(const Constant(''))();
+  TextColumn get stationName => text().withDefault(const Constant(''))();
+  TextColumn get stationLlOrder => text().withDefault(const Constant(''))();
   DateTimeColumn get createdAt => dateTime()();
-  BoolColumn get notificationsEnabled => boolean().withDefault(const Constant(true))();
+  BoolColumn get monitoringEnabled =>
+      boolean().withDefault(const Constant(true))();
+  BoolColumn get notificationsEnabled =>
+      boolean().withDefault(const Constant(true))();
 }

@@ -20,5 +20,12 @@ class EventEntity extends Equatable {
   final DateTime timestamp;
 
   @override
-  List<Object?> get props => [id, linkId, linkName, eventType, message, timestamp];
+  List<Object?> get props => [
+    id,
+    linkId,
+    linkName,
+    eventType,
+    message,
+    timestamp,
+  ];
 }

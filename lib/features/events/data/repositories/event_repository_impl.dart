@@ -21,10 +21,9 @@ class EventRepositoryImpl implements EventRepository {
     required int linkId,
     required String eventType,
     required String message,
-  }) =>
-      _dataSource.insertEvent(
-        linkId: linkId,
-        eventType: eventType,
-        message: message,
-      );
+  }) => _dataSource.insertEvent(
+    linkId: linkId,
+    eventType: eventType,
+    message: message,
+  );
 }

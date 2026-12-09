@@ -5,11 +5,7 @@ import 'package:network_app/l10n/app_localizations.dart';
 
 /// Error state with retry action.
 class ErrorState extends StatelessWidget {
-  const ErrorState({
-    super.key,
-    required this.message,
-    required this.onRetry,
-  });
+  const ErrorState({super.key, required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;

@@ -16,7 +16,13 @@ class UpdateLinkUseCase {
     required String type,
     required int interval,
     String notes = '',
-    bool notificationsEnabled = true,
+    String? branchName,
+    String? branchLlOrder,
+    String? stationName,
+    String? stationLlOrder,
+
+    bool? notificationsEnabled,
+    bool? monitoringEnabled,
   }) {
     if (name.trim().isEmpty || ipAddress.trim().isEmpty) {
       throw ArgumentError('Name and IP are required');
@@ -24,8 +30,9 @@ class UpdateLinkUseCase {
     if (!IpValidator.isValid(ipAddress)) {
       throw ArgumentError('Invalid IP address');
     }
-    if (interval < AppConstants.minPingIntervalSeconds) {
-      throw ArgumentError('Interval too short');
+    if (interval < AppConstants.minPingIntervalSeconds ||
+        interval > AppConstants.maxPingIntervalSeconds) {
+      throw ArgumentError('Interval must be between 5 and 86400 seconds');
     }
     return _repository.updateLink(
       id: id,
@@ -35,7 +42,13 @@ class UpdateLinkUseCase {
       type: type,
       interval: interval,
       notes: notes.trim(),
+      branchName: branchName?.trim(),
+      branchLlOrder: branchLlOrder?.trim(),
+      stationName: stationName?.trim(),
+      stationLlOrder: stationLlOrder?.trim(),
+
       notificationsEnabled: notificationsEnabled,
+      monitoringEnabled: monitoringEnabled,
     );
   }
 }

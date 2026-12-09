@@ -7,6 +7,7 @@ class AppConstants {
 
   static const int defaultPingIntervalSeconds = 30;
   static const int minPingIntervalSeconds = 5;
+  static const int maxPingIntervalSeconds = 86400;
   static const int defaultHighLatencyThresholdMs = 150;
   static const int pingTimeoutSeconds = 15;
 

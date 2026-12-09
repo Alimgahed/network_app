@@ -29,6 +29,11 @@ class LinkModel {
       lastCheck: lastCheck,
       uptimePercentage: uptimePercentage,
       notificationsEnabled: link.notificationsEnabled,
+      monitoringEnabled: link.monitoringEnabled,
+      branchName: link.branchName,
+      branchLlOrder: link.branchLlOrder,
+      stationName: link.stationName,
+      stationLlOrder: link.stationLlOrder,
     );
   }
 
@@ -39,7 +44,13 @@ class LinkModel {
     required String type,
     required int interval,
     String notes = '',
+    String branchName = '',
+    String branchLlOrder = '',
+    String stationName = '',
+    String stationLlOrder = '',
+
     bool notificationsEnabled = true,
+    bool monitoringEnabled = true,
     int? id,
     DateTime? createdAt,
   }) {
@@ -51,7 +62,13 @@ class LinkModel {
       type: drift.Value(type),
       interval: drift.Value(interval),
       notes: drift.Value(notes),
+      branchName: drift.Value(branchName),
+      branchLlOrder: drift.Value(branchLlOrder),
+      stationName: drift.Value(stationName),
+      stationLlOrder: drift.Value(stationLlOrder),
+
       notificationsEnabled: drift.Value(notificationsEnabled),
+      monitoringEnabled: drift.Value(monitoringEnabled),
       createdAt: drift.Value(createdAt ?? DateTime.now()),
     );
   }

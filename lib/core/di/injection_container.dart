@@ -48,7 +48,7 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(TraceService.new);
   sl.registerLazySingleton(NotificationService.new);
   sl.registerLazySingleton(SettingsLocalDataSource.new);
-  sl.registerLazySingleton(() => BackupService(sl()));
+  sl.registerLazySingleton(() => BackupService(sl(), sl()));
 
   // Data sources
   sl.registerLazySingleton<LinkLocalDataSource>(
@@ -60,12 +60,8 @@ Future<void> initDependencies() async {
   sl.registerLazySingleton(() => EventLocalDataSource(sl()));
 
   // Repositories
-  sl.registerLazySingleton<LinkRepository>(
-    () => LinkRepositoryImpl(sl()),
-  );
-  sl.registerLazySingleton<EventRepository>(
-    () => EventRepositoryImpl(sl()),
-  );
+  sl.registerLazySingleton<LinkRepository>(() => LinkRepositoryImpl(sl()));
+  sl.registerLazySingleton<EventRepository>(() => EventRepositoryImpl(sl()));
   sl.registerLazySingleton<DashboardRepository>(
     () => DashboardRepositoryImpl(sl()),
   );
@@ -97,5 +93,9 @@ Future<void> initDependencies() async {
 
   // Load settings and notifications
   await sl<SettingsRepositoryImpl>().initialize();
-  await sl<NotificationService>().initialize();
+  try {
+    await sl<NotificationService>().initialize();
+  } catch (_) {
+    // Monitoring remains available when OS notifications are unavailable.
+  }
 }

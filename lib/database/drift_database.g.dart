@@ -80,6 +80,54 @@ class $LinksTable extends Links with TableInfo<$LinksTable, Link> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _branchNameMeta = const VerificationMeta(
+    'branchName',
+  );
+  @override
+  late final GeneratedColumn<String> branchName = GeneratedColumn<String>(
+    'branch_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _branchLlOrderMeta = const VerificationMeta(
+    'branchLlOrder',
+  );
+  @override
+  late final GeneratedColumn<String> branchLlOrder = GeneratedColumn<String>(
+    'branch_ll_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _stationNameMeta = const VerificationMeta(
+    'stationName',
+  );
+  @override
+  late final GeneratedColumn<String> stationName = GeneratedColumn<String>(
+    'station_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _stationLlOrderMeta = const VerificationMeta(
+    'stationLlOrder',
+  );
+  @override
+  late final GeneratedColumn<String> stationLlOrder = GeneratedColumn<String>(
+    'station_ll_order',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -91,9 +139,23 @@ class $LinksTable extends Links with TableInfo<$LinksTable, Link> {
     type: DriftSqlType.dateTime,
     requiredDuringInsert: true,
   );
-  static const VerificationMeta _notificationsEnabledMeta = const VerificationMeta(
-    'notificationsEnabled',
+  static const VerificationMeta _monitoringEnabledMeta = const VerificationMeta(
+    'monitoringEnabled',
   );
+  @override
+  late final GeneratedColumn<bool> monitoringEnabled = GeneratedColumn<bool>(
+    'monitoring_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("monitoring_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _notificationsEnabledMeta =
+      const VerificationMeta('notificationsEnabled');
   @override
   late final GeneratedColumn<bool> notificationsEnabled = GeneratedColumn<bool>(
     'notifications_enabled',
@@ -115,7 +177,12 @@ class $LinksTable extends Links with TableInfo<$LinksTable, Link> {
     type,
     interval,
     notes,
+    branchName,
+    branchLlOrder,
+    stationName,
+    stationLlOrder,
     createdAt,
+    monitoringEnabled,
     notificationsEnabled,
   ];
   @override
@@ -179,6 +246,39 @@ class $LinksTable extends Links with TableInfo<$LinksTable, Link> {
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('branch_name')) {
+      context.handle(
+        _branchNameMeta,
+        branchName.isAcceptableOrUnknown(data['branch_name']!, _branchNameMeta),
+      );
+    }
+    if (data.containsKey('branch_ll_order')) {
+      context.handle(
+        _branchLlOrderMeta,
+        branchLlOrder.isAcceptableOrUnknown(
+          data['branch_ll_order']!,
+          _branchLlOrderMeta,
+        ),
+      );
+    }
+    if (data.containsKey('station_name')) {
+      context.handle(
+        _stationNameMeta,
+        stationName.isAcceptableOrUnknown(
+          data['station_name']!,
+          _stationNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('station_ll_order')) {
+      context.handle(
+        _stationLlOrderMeta,
+        stationLlOrder.isAcceptableOrUnknown(
+          data['station_ll_order']!,
+          _stationLlOrderMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -187,10 +287,22 @@ class $LinksTable extends Links with TableInfo<$LinksTable, Link> {
     } else if (isInserting) {
       context.missing(_createdAtMeta);
     }
+    if (data.containsKey('monitoring_enabled')) {
+      context.handle(
+        _monitoringEnabledMeta,
+        monitoringEnabled.isAcceptableOrUnknown(
+          data['monitoring_enabled']!,
+          _monitoringEnabledMeta,
+        ),
+      );
+    }
     if (data.containsKey('notifications_enabled')) {
       context.handle(
         _notificationsEnabledMeta,
-        notificationsEnabled.isAcceptableOrUnknown(data['notifications_enabled']!, _notificationsEnabledMeta),
+        notificationsEnabled.isAcceptableOrUnknown(
+          data['notifications_enabled']!,
+          _notificationsEnabledMeta,
+        ),
       );
     }
     return context;
@@ -230,9 +342,29 @@ class $LinksTable extends Links with TableInfo<$LinksTable, Link> {
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       )!,
+      branchName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch_name'],
+      )!,
+      branchLlOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}branch_ll_order'],
+      )!,
+      stationName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}station_name'],
+      )!,
+      stationLlOrder: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}station_ll_order'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
+      )!,
+      monitoringEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}monitoring_enabled'],
       )!,
       notificationsEnabled: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
@@ -255,7 +387,12 @@ class Link extends DataClass implements Insertable<Link> {
   final String type;
   final int interval;
   final String notes;
+  final String branchName;
+  final String branchLlOrder;
+  final String stationName;
+  final String stationLlOrder;
   final DateTime createdAt;
+  final bool monitoringEnabled;
   final bool notificationsEnabled;
   const Link({
     required this.id,
@@ -265,7 +402,12 @@ class Link extends DataClass implements Insertable<Link> {
     required this.type,
     required this.interval,
     required this.notes,
+    required this.branchName,
+    required this.branchLlOrder,
+    required this.stationName,
+    required this.stationLlOrder,
     required this.createdAt,
+    required this.monitoringEnabled,
     required this.notificationsEnabled,
   });
   @override
@@ -278,7 +420,12 @@ class Link extends DataClass implements Insertable<Link> {
     map['type'] = Variable<String>(type);
     map['interval'] = Variable<int>(interval);
     map['notes'] = Variable<String>(notes);
+    map['branch_name'] = Variable<String>(branchName);
+    map['branch_ll_order'] = Variable<String>(branchLlOrder);
+    map['station_name'] = Variable<String>(stationName);
+    map['station_ll_order'] = Variable<String>(stationLlOrder);
     map['created_at'] = Variable<DateTime>(createdAt);
+    map['monitoring_enabled'] = Variable<bool>(monitoringEnabled);
     map['notifications_enabled'] = Variable<bool>(notificationsEnabled);
     return map;
   }
@@ -292,7 +439,12 @@ class Link extends DataClass implements Insertable<Link> {
       type: Value(type),
       interval: Value(interval),
       notes: Value(notes),
+      branchName: Value(branchName),
+      branchLlOrder: Value(branchLlOrder),
+      stationName: Value(stationName),
+      stationLlOrder: Value(stationLlOrder),
       createdAt: Value(createdAt),
+      monitoringEnabled: Value(monitoringEnabled),
       notificationsEnabled: Value(notificationsEnabled),
     );
   }
@@ -310,8 +462,15 @@ class Link extends DataClass implements Insertable<Link> {
       type: serializer.fromJson<String>(json['type']),
       interval: serializer.fromJson<int>(json['interval']),
       notes: serializer.fromJson<String>(json['notes']),
+      branchName: serializer.fromJson<String>(json['branchName']),
+      branchLlOrder: serializer.fromJson<String>(json['branchLlOrder']),
+      stationName: serializer.fromJson<String>(json['stationName']),
+      stationLlOrder: serializer.fromJson<String>(json['stationLlOrder']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
-      notificationsEnabled: serializer.fromJson<bool>(json['notificationsEnabled']),
+      monitoringEnabled: serializer.fromJson<bool>(json['monitoringEnabled']),
+      notificationsEnabled: serializer.fromJson<bool>(
+        json['notificationsEnabled'],
+      ),
     );
   }
   @override
@@ -325,7 +484,12 @@ class Link extends DataClass implements Insertable<Link> {
       'type': serializer.toJson<String>(type),
       'interval': serializer.toJson<int>(interval),
       'notes': serializer.toJson<String>(notes),
+      'branchName': serializer.toJson<String>(branchName),
+      'branchLlOrder': serializer.toJson<String>(branchLlOrder),
+      'stationName': serializer.toJson<String>(stationName),
+      'stationLlOrder': serializer.toJson<String>(stationLlOrder),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'monitoringEnabled': serializer.toJson<bool>(monitoringEnabled),
       'notificationsEnabled': serializer.toJson<bool>(notificationsEnabled),
     };
   }
@@ -338,7 +502,12 @@ class Link extends DataClass implements Insertable<Link> {
     String? type,
     int? interval,
     String? notes,
+    String? branchName,
+    String? branchLlOrder,
+    String? stationName,
+    String? stationLlOrder,
     DateTime? createdAt,
+    bool? monitoringEnabled,
     bool? notificationsEnabled,
   }) => Link(
     id: id ?? this.id,
@@ -348,7 +517,12 @@ class Link extends DataClass implements Insertable<Link> {
     type: type ?? this.type,
     interval: interval ?? this.interval,
     notes: notes ?? this.notes,
+    branchName: branchName ?? this.branchName,
+    branchLlOrder: branchLlOrder ?? this.branchLlOrder,
+    stationName: stationName ?? this.stationName,
+    stationLlOrder: stationLlOrder ?? this.stationLlOrder,
     createdAt: createdAt ?? this.createdAt,
+    monitoringEnabled: monitoringEnabled ?? this.monitoringEnabled,
     notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
   );
   Link copyWithCompanion(LinksCompanion data) {
@@ -360,8 +534,25 @@ class Link extends DataClass implements Insertable<Link> {
       type: data.type.present ? data.type.value : this.type,
       interval: data.interval.present ? data.interval.value : this.interval,
       notes: data.notes.present ? data.notes.value : this.notes,
+      branchName: data.branchName.present
+          ? data.branchName.value
+          : this.branchName,
+      branchLlOrder: data.branchLlOrder.present
+          ? data.branchLlOrder.value
+          : this.branchLlOrder,
+      stationName: data.stationName.present
+          ? data.stationName.value
+          : this.stationName,
+      stationLlOrder: data.stationLlOrder.present
+          ? data.stationLlOrder.value
+          : this.stationLlOrder,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
-      notificationsEnabled: data.notificationsEnabled.present ? data.notificationsEnabled.value : this.notificationsEnabled,
+      monitoringEnabled: data.monitoringEnabled.present
+          ? data.monitoringEnabled.value
+          : this.monitoringEnabled,
+      notificationsEnabled: data.notificationsEnabled.present
+          ? data.notificationsEnabled.value
+          : this.notificationsEnabled,
     );
   }
 
@@ -375,14 +566,34 @@ class Link extends DataClass implements Insertable<Link> {
           ..write('type: $type, ')
           ..write('interval: $interval, ')
           ..write('notes: $notes, ')
-          ..write('createdAt: $createdAt')
+          ..write('branchName: $branchName, ')
+          ..write('branchLlOrder: $branchLlOrder, ')
+          ..write('stationName: $stationName, ')
+          ..write('stationLlOrder: $stationLlOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('monitoringEnabled: $monitoringEnabled, ')
+          ..write('notificationsEnabled: $notificationsEnabled')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, ipAddress, site, type, interval, notes, createdAt, notificationsEnabled);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    ipAddress,
+    site,
+    type,
+    interval,
+    notes,
+    branchName,
+    branchLlOrder,
+    stationName,
+    stationLlOrder,
+    createdAt,
+    monitoringEnabled,
+    notificationsEnabled,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -394,7 +605,12 @@ class Link extends DataClass implements Insertable<Link> {
           other.type == this.type &&
           other.interval == this.interval &&
           other.notes == this.notes &&
+          other.branchName == this.branchName &&
+          other.branchLlOrder == this.branchLlOrder &&
+          other.stationName == this.stationName &&
+          other.stationLlOrder == this.stationLlOrder &&
           other.createdAt == this.createdAt &&
+          other.monitoringEnabled == this.monitoringEnabled &&
           other.notificationsEnabled == this.notificationsEnabled);
 }
 
@@ -406,7 +622,12 @@ class LinksCompanion extends UpdateCompanion<Link> {
   final Value<String> type;
   final Value<int> interval;
   final Value<String> notes;
+  final Value<String> branchName;
+  final Value<String> branchLlOrder;
+  final Value<String> stationName;
+  final Value<String> stationLlOrder;
   final Value<DateTime> createdAt;
+  final Value<bool> monitoringEnabled;
   final Value<bool> notificationsEnabled;
   const LinksCompanion({
     this.id = const Value.absent(),
@@ -416,7 +637,12 @@ class LinksCompanion extends UpdateCompanion<Link> {
     this.type = const Value.absent(),
     this.interval = const Value.absent(),
     this.notes = const Value.absent(),
+    this.branchName = const Value.absent(),
+    this.branchLlOrder = const Value.absent(),
+    this.stationName = const Value.absent(),
+    this.stationLlOrder = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.monitoringEnabled = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
   });
   LinksCompanion.insert({
@@ -427,7 +653,12 @@ class LinksCompanion extends UpdateCompanion<Link> {
     required String type,
     required int interval,
     this.notes = const Value.absent(),
+    this.branchName = const Value.absent(),
+    this.branchLlOrder = const Value.absent(),
+    this.stationName = const Value.absent(),
+    this.stationLlOrder = const Value.absent(),
     required DateTime createdAt,
+    this.monitoringEnabled = const Value.absent(),
     this.notificationsEnabled = const Value.absent(),
   }) : name = Value(name),
        ipAddress = Value(ipAddress),
@@ -443,7 +674,12 @@ class LinksCompanion extends UpdateCompanion<Link> {
     Expression<String>? type,
     Expression<int>? interval,
     Expression<String>? notes,
+    Expression<String>? branchName,
+    Expression<String>? branchLlOrder,
+    Expression<String>? stationName,
+    Expression<String>? stationLlOrder,
     Expression<DateTime>? createdAt,
+    Expression<bool>? monitoringEnabled,
     Expression<bool>? notificationsEnabled,
   }) {
     return RawValuesInsertable({
@@ -454,8 +690,14 @@ class LinksCompanion extends UpdateCompanion<Link> {
       if (type != null) 'type': type,
       if (interval != null) 'interval': interval,
       if (notes != null) 'notes': notes,
+      if (branchName != null) 'branch_name': branchName,
+      if (branchLlOrder != null) 'branch_ll_order': branchLlOrder,
+      if (stationName != null) 'station_name': stationName,
+      if (stationLlOrder != null) 'station_ll_order': stationLlOrder,
       if (createdAt != null) 'created_at': createdAt,
-      if (notificationsEnabled != null) 'notifications_enabled': notificationsEnabled,
+      if (monitoringEnabled != null) 'monitoring_enabled': monitoringEnabled,
+      if (notificationsEnabled != null)
+        'notifications_enabled': notificationsEnabled,
     });
   }
 
@@ -467,7 +709,12 @@ class LinksCompanion extends UpdateCompanion<Link> {
     Value<String>? type,
     Value<int>? interval,
     Value<String>? notes,
+    Value<String>? branchName,
+    Value<String>? branchLlOrder,
+    Value<String>? stationName,
+    Value<String>? stationLlOrder,
     Value<DateTime>? createdAt,
+    Value<bool>? monitoringEnabled,
     Value<bool>? notificationsEnabled,
   }) {
     return LinksCompanion(
@@ -478,7 +725,12 @@ class LinksCompanion extends UpdateCompanion<Link> {
       type: type ?? this.type,
       interval: interval ?? this.interval,
       notes: notes ?? this.notes,
+      branchName: branchName ?? this.branchName,
+      branchLlOrder: branchLlOrder ?? this.branchLlOrder,
+      stationName: stationName ?? this.stationName,
+      stationLlOrder: stationLlOrder ?? this.stationLlOrder,
       createdAt: createdAt ?? this.createdAt,
+      monitoringEnabled: monitoringEnabled ?? this.monitoringEnabled,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
     );
   }
@@ -507,8 +759,23 @@ class LinksCompanion extends UpdateCompanion<Link> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (branchName.present) {
+      map['branch_name'] = Variable<String>(branchName.value);
+    }
+    if (branchLlOrder.present) {
+      map['branch_ll_order'] = Variable<String>(branchLlOrder.value);
+    }
+    if (stationName.present) {
+      map['station_name'] = Variable<String>(stationName.value);
+    }
+    if (stationLlOrder.present) {
+      map['station_ll_order'] = Variable<String>(stationLlOrder.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (monitoringEnabled.present) {
+      map['monitoring_enabled'] = Variable<bool>(monitoringEnabled.value);
     }
     if (notificationsEnabled.present) {
       map['notifications_enabled'] = Variable<bool>(notificationsEnabled.value);
@@ -526,7 +793,13 @@ class LinksCompanion extends UpdateCompanion<Link> {
           ..write('type: $type, ')
           ..write('interval: $interval, ')
           ..write('notes: $notes, ')
-          ..write('createdAt: $createdAt')
+          ..write('branchName: $branchName, ')
+          ..write('branchLlOrder: $branchLlOrder, ')
+          ..write('stationName: $stationName, ')
+          ..write('stationLlOrder: $stationLlOrder, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('monitoringEnabled: $monitoringEnabled, ')
+          ..write('notificationsEnabled: $notificationsEnabled')
           ..write(')'))
         .toString();
   }
@@ -1639,7 +1912,13 @@ typedef $$LinksTableCreateCompanionBuilder =
       required String type,
       required int interval,
       Value<String> notes,
+      Value<String> branchName,
+      Value<String> branchLlOrder,
+      Value<String> stationName,
+      Value<String> stationLlOrder,
       required DateTime createdAt,
+      Value<bool> monitoringEnabled,
+      Value<bool> notificationsEnabled,
     });
 typedef $$LinksTableUpdateCompanionBuilder =
     LinksCompanion Function({
@@ -1650,7 +1929,13 @@ typedef $$LinksTableUpdateCompanionBuilder =
       Value<String> type,
       Value<int> interval,
       Value<String> notes,
+      Value<String> branchName,
+      Value<String> branchLlOrder,
+      Value<String> stationName,
+      Value<String> stationLlOrder,
       Value<DateTime> createdAt,
+      Value<bool> monitoringEnabled,
+      Value<bool> notificationsEnabled,
     });
 
 final class $$LinksTableReferences
@@ -1758,8 +2043,38 @@ class $$LinksTableFilterComposer extends Composer<_$AppDatabase, $LinksTable> {
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get branchName => $composableBuilder(
+    column: $table.branchName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get branchLlOrder => $composableBuilder(
+    column: $table.branchLlOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stationName => $composableBuilder(
+    column: $table.stationName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get stationLlOrder => $composableBuilder(
+    column: $table.stationLlOrder,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get monitoringEnabled => $composableBuilder(
+    column: $table.monitoringEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get notificationsEnabled => $composableBuilder(
+    column: $table.notificationsEnabled,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1883,8 +2198,38 @@ class $$LinksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get branchName => $composableBuilder(
+    column: $table.branchName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get branchLlOrder => $composableBuilder(
+    column: $table.branchLlOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stationName => $composableBuilder(
+    column: $table.stationName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get stationLlOrder => $composableBuilder(
+    column: $table.stationLlOrder,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get monitoringEnabled => $composableBuilder(
+    column: $table.monitoringEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get notificationsEnabled => $composableBuilder(
+    column: $table.notificationsEnabled,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -1919,8 +2264,38 @@ class $$LinksTableAnnotationComposer
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
 
+  GeneratedColumn<String> get branchName => $composableBuilder(
+    column: $table.branchName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get branchLlOrder => $composableBuilder(
+    column: $table.branchLlOrder,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get stationName => $composableBuilder(
+    column: $table.stationName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get stationLlOrder => $composableBuilder(
+    column: $table.stationLlOrder,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get monitoringEnabled => $composableBuilder(
+    column: $table.monitoringEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get notificationsEnabled => $composableBuilder(
+    column: $table.notificationsEnabled,
+    builder: (column) => column,
+  );
 
   Expression<T> pingLogsRefs<T extends Object>(
     Expression<T> Function($$PingLogsTableAnnotationComposer a) f,
@@ -2037,7 +2412,13 @@ class $$LinksTableTableManager
                 Value<String> type = const Value.absent(),
                 Value<int> interval = const Value.absent(),
                 Value<String> notes = const Value.absent(),
+                Value<String> branchName = const Value.absent(),
+                Value<String> branchLlOrder = const Value.absent(),
+                Value<String> stationName = const Value.absent(),
+                Value<String> stationLlOrder = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<bool> monitoringEnabled = const Value.absent(),
+                Value<bool> notificationsEnabled = const Value.absent(),
               }) => LinksCompanion(
                 id: id,
                 name: name,
@@ -2046,7 +2427,13 @@ class $$LinksTableTableManager
                 type: type,
                 interval: interval,
                 notes: notes,
+                branchName: branchName,
+                branchLlOrder: branchLlOrder,
+                stationName: stationName,
+                stationLlOrder: stationLlOrder,
                 createdAt: createdAt,
+                monitoringEnabled: monitoringEnabled,
+                notificationsEnabled: notificationsEnabled,
               ),
           createCompanionCallback:
               ({
@@ -2057,7 +2444,13 @@ class $$LinksTableTableManager
                 required String type,
                 required int interval,
                 Value<String> notes = const Value.absent(),
+                Value<String> branchName = const Value.absent(),
+                Value<String> branchLlOrder = const Value.absent(),
+                Value<String> stationName = const Value.absent(),
+                Value<String> stationLlOrder = const Value.absent(),
                 required DateTime createdAt,
+                Value<bool> monitoringEnabled = const Value.absent(),
+                Value<bool> notificationsEnabled = const Value.absent(),
               }) => LinksCompanion.insert(
                 id: id,
                 name: name,
@@ -2066,7 +2459,13 @@ class $$LinksTableTableManager
                 type: type,
                 interval: interval,
                 notes: notes,
+                branchName: branchName,
+                branchLlOrder: branchLlOrder,
+                stationName: stationName,
+                stationLlOrder: stationLlOrder,
                 createdAt: createdAt,
+                monitoringEnabled: monitoringEnabled,
+                notificationsEnabled: notificationsEnabled,
               ),
           withReferenceMapper: (p0) => p0
               .map(

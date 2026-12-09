@@ -22,7 +22,7 @@ class NetworkMonitorApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'Network Monitor',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
+      theme: AppTheme.light,
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

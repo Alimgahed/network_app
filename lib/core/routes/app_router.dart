@@ -25,38 +25,32 @@ class AppRouter {
         routes: [
           GoRoute(
             path: AppRoutes.dashboard,
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: DashboardScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: DashboardScreen()),
           ),
           GoRoute(
             path: AppRoutes.links,
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: LinksScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: LinksScreen()),
             routes: [
               GoRoute(
                 path: ':id',
                 pageBuilder: (context, state) {
                   final id = int.parse(state.pathParameters['id']!);
-                  return NoTransitionPage(
-                    child: LinkDetailsScreen(linkId: id),
-                  );
+                  return NoTransitionPage(child: LinkDetailsScreen(linkId: id));
                 },
               ),
             ],
           ),
           GoRoute(
             path: AppRoutes.events,
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: EventsScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: EventsScreen()),
           ),
           GoRoute(
             path: AppRoutes.settings,
-            pageBuilder: (context, state) => const NoTransitionPage(
-              child: SettingsScreen(),
-            ),
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: SettingsScreen()),
           ),
         ],
       ),

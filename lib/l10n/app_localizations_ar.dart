@@ -33,7 +33,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get offlineLinks => 'الروابط المنقطعة';
 
   @override
-  String get availability => 'نسبة التوفر';
+  String get availability => 'المتاح حاليًا';
 
   @override
   String get lastUpdate => 'آخر تحديث';
@@ -57,7 +57,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lastCheck => 'آخر فحص';
 
   @override
-  String get uptime => 'وقت التشغيل';
+  String get uptime => 'نجاح الفحص (آخر 500)';
 
   @override
   String get search => 'بحث...';
@@ -117,7 +117,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invalidIp => 'عنوان IP غير صالح';
 
   @override
-  String get invalidInterval => 'يجب أن تكون الفترة 5 ثوانٍ على الأقل';
+  String get invalidInterval => 'أدخل مدة من 5 إلى 86400 ثانية';
 
   @override
   String get linkDetails => 'تفاصيل الرابط';
@@ -322,7 +322,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get restoreSuccess =>
-      'تمت استعادة قاعدة البيانات بنجاح. يرجى إعادة تشغيل التطبيق.';
+      'تم استرجاع قاعدة البيانات. يمكن متابعة المراقبة بدون إعادة تشغيل.';
 
   @override
   String get restoreFailed => 'فشل في استعادة قاعدة البيانات';
@@ -348,4 +348,218 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get clearFailed => 'فشل في مسح قاعدة البيانات';
+
+  @override
+  String get stale => 'نتيجة قديمة';
+
+  @override
+  String get monitorHealth => 'صحة محرك المراقبة';
+
+  @override
+  String get activeProbes => 'الفحوصات الجارية';
+
+  @override
+  String get queuedProbes => 'فحوصات في الانتظار';
+
+  @override
+  String get completedProbes => 'الفحوصات المكتملة';
+
+  @override
+  String get probeErrors => 'أخطاء التنفيذ';
+
+  @override
+  String get lastError => 'آخر خطأ تنفيذ';
+
+  @override
+  String get failureThreshold => 'عدد الفحوصات الفاشلة لتأكيد الانقطاع';
+
+  @override
+  String get recoveryThreshold => 'عدد الفحوصات الناجحة لتأكيد الاستعادة';
+
+  @override
+  String get maxConcurrentPings => 'الحد الأقصى للفحوصات المتزامنة';
+
+  @override
+  String get keepPingSamples => 'عدد العينات المحتفظ بها لكل لينك';
+
+  @override
+  String get retentionHelp =>
+      'يتم تنظيف عينات Ping الأقدم كل ساعة، مع الاحتفاظ بالأحداث والانقطاعات.';
+
+  @override
+  String get alertConfirmationHelp =>
+      'الحالة المباشرة تعرض آخر فحص. التنبيهات والانقطاعات تتطلب عدد الفحوصات المتتالية المحدد أدناه.';
+
+  @override
+  String get confirmRestore =>
+      'استبدال البيانات الحالية بالنسخة الاحتياطية؟ يتم حفظ نسخة استعادة أولًا. النسخ غير الصالحة لا تغيّر البيانات الحالية.';
+
+  @override
+  String get previousPage => 'الصفحة السابقة';
+
+  @override
+  String get nextPage => 'الصفحة التالية';
+
+  @override
+  String get page => 'صفحة';
+
+  @override
+  String get exportCsv => 'تصدير اللينكات CSV';
+
+  @override
+  String get exportSuccess => 'تم حفظ التصدير';
+
+  @override
+  String get exportDiagnostics => 'تصدير معلومات التشخيص';
+
+  @override
+  String get diagnosticsHelp =>
+      'يصدّر عدادات المحرك وإصدار التطبيق فقط؛ بدون كلمات مرور أو عناوين IP أو أسماء لينكات أو رسائل أخطاء خام.';
+
+  @override
+  String get rawSamples => 'آخر 500 فحص';
+
+  @override
+  String get pingOutputLimit => 'آخر 500 سطر · يتوقف تلقائيًا بعد 10 دقائق';
+
+  @override
+  String get paused => 'متوقف مؤقتًا';
+
+  @override
+  String get pauseLink => 'إيقاف المراقبة مؤقتًا';
+
+  @override
+  String get resumeLink => 'استئناف المراقبة';
+
+  @override
+  String get recentProbes => 'الفحوصات الأخيرة (حتى 120)';
+
+  @override
+  String get packetLoss => 'نسبة فشل الفحص';
+
+  @override
+  String get jitter => 'تفاوت زمن الاستجابة (Jitter)';
+
+  @override
+  String get latencyRange => 'نطاق زمن الاستجابة';
+
+  @override
+  String get reportDetails => 'بيانات بريد بلاغ العطل';
+
+  @override
+  String get reportDetailsHelp =>
+      'اسم الخط والموقع من بيانات الرابط أعلاه. يُستخرج LL Order من الملاحظات عند توفره. اختر محطة إضافية من الروابط الموجودة عند معاينة الرسالة.';
+
+  @override
+  String get branchName => 'اسم الفرع';
+
+  @override
+  String get branchLlOrder => 'رقم أمر طلب هذا الخط (LL Order)';
+
+  @override
+  String get stationName => 'اسم المحطة';
+
+  @override
+  String get stationLlOrder => 'رقم أمر الطلب للمحطة (LL Order)';
+
+  @override
+  String get previewReport => 'معاينة بريد بلاغ العطل';
+
+  @override
+  String get emailFrom => 'من';
+
+  @override
+  String get emailTo => 'إلى';
+
+  @override
+  String get emailSubject => 'الموضوع';
+
+  @override
+  String get sendEmail => 'إرسال البريد';
+
+  @override
+  String get emailSending => 'جاري إرسال البريد…';
+
+  @override
+  String get emailSent => 'تم إرسال البريد بنجاح';
+
+  @override
+  String get emailFailed => 'تعذر إرسال البريد. يرجى المحاولة مرة أخرى.';
+
+  @override
+  String get emailMissingDetails => 'أكمل بيانات اللينك التالية قبل الإرسال:';
+
+  @override
+  String get reportOutage => 'إرسال بلاغ عطل بالبريد';
+
+  @override
+  String get networkWorkspace => 'مساحة عمليات الشبكة';
+
+  @override
+  String get desktopMonitoring => 'مراقبة الخطوط ومتابعة الأعطال';
+
+  @override
+  String get notChecked => 'لم يُفحص بعد';
+
+  @override
+  String get linksSubtitle => 'ابحث عن خط ربط، تابع حالته أو ابدأ الفحص.';
+
+  @override
+  String get eventsSubtitle => 'سجل قابل للبحث للانقطاعات واستعادة الخدمة.';
+
+  @override
+  String get settingsSubtitle => 'تحكم في المراقبة والتنبيهات وحفظ البيانات.';
+
+  @override
+  String get needsAttention => 'يحتاج متابعة';
+
+  @override
+  String get noAttention => 'لا توجد خطوط تحتاج متابعة حاليًا.';
+
+  @override
+  String get networkOverview => 'نظرة عامة على الشبكة';
+
+  @override
+  String get connectionDetails => 'بيانات الاتصال';
+
+  @override
+  String get emailCc => 'نسخة إلى';
+
+  @override
+  String get emailDelivery => 'إعدادات إرسال البريد';
+
+  @override
+  String get emailDeliveryHelp =>
+      'تُرسل بلاغات الأعطال إلى العناوين التالية بعد المعاينة.';
+
+  @override
+  String get copyOutput => 'نسخ النتائج';
+
+  @override
+  String get copied => 'تم النسخ';
+
+  @override
+  String get connectionHelp => 'اسم خط الربط وعنوان الشبكة والموقع.';
+
+  @override
+  String get filterResults => 'الخطوط المطابقة';
+
+  @override
+  String get operations => 'العمليات';
+
+  @override
+  String get stopDiagnostics => 'إيقاف';
+
+  @override
+  String get closeDialog => 'إغلاق';
+
+  @override
+  String get llOrderHelp =>
+      'رقم أمر طلب خط الربط لدى شركة الاتصالات؛ ليس عنوان IP ولا رقم طلب 3G. أدخله فقط من بيانات مزود الخدمة.';
+
+  @override
+  String get relatedReportLink => 'إضافة رابط / محطة للبلاغ (اختياري)';
+
+  @override
+  String get selectedLinkOnly => 'الرابط المحدد فقط';
 }

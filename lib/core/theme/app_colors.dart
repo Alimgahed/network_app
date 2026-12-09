@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
 
-/// Enterprise design token color palette.
+/// Quiet operational surfaces; status colors are reserved for network state.
 class AppColors {
   AppColors._();
-
-  static const Color primary = Color(0xFF2563EB);
-  static const Color background = Color(0xFF0F172A);
-  static const Color surface = Color(0xFF1E293B);
-  static const Color surfaceLight = Color(0xFF334155);
-  static const Color border = Color(0xFF475569);
-  static const Color textPrimary = Color(0xFFF8FAFC);
-  static const Color textSecondary = Color(0xFF94A3B8);
-  static const Color textMuted = Color(0xFF64748B);
-  static const Color success = Color(0xFF22C55E);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color error = Color(0xFFEF4444);
-  static const Color sidebar = Color(0xFF0B1220);
-  static const Color hover = Color(0xFF1E3A5F);
+  static const primary = Color(0xFF2563C7);
+  static const background = Color(0xFFF0F6FF);
+  static const surface = Color(0xFFFFFFFF);
+  static const surfaceLight = Color(0xFFEAF1FB);
+  static const border = Color(0xFFD9E5F5);
+  static const textPrimary = Color(0xFF10264D);
+  static const textSecondary = Color(0xFF506479);
+  static const textMuted = Color(0xFF637488);
+  static const success = Color(0xFF18734E);
+  static const warning = Color(0xFF965C0D);
+  static const error = Color(0xFFB73543);
+  static const sidebar = Color(0xFF09254C);
+  static const hover = Color(0xFFE7F0FF);
 }

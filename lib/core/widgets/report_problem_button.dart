@@ -4,10 +4,7 @@ import 'package:network_app/core/services/email_service.dart';
 class ReportProblemButton extends StatefulWidget {
   final String? problemDetails;
 
-  const ReportProblemButton({
-    super.key,
-    this.problemDetails,
-  });
+  const ReportProblemButton({super.key, this.problemDetails});
 
   @override
   State<ReportProblemButton> createState() => _ReportProblemButtonState();
@@ -24,7 +21,9 @@ class _ReportProblemButtonState extends State<ReportProblemButton> {
     try {
       // إرسال الإيميل
       await EmailService.sendProblemReport(
-        problemDetails: widget.problemDetails ?? 'المستخدم قام بالتبليغ يدوياً عن طريق الزر',
+        problemDetails:
+            widget.problemDetails ??
+            'المستخدم قام بالتبليغ يدوياً عن طريق الزر',
       );
 
       // إظهار رسالة نجاح للمستخدم

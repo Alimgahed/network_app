@@ -34,17 +34,26 @@ class LinkRepositoryImpl implements LinkRepository {
     required String type,
     required int interval,
     String notes = '',
+    String branchName = '',
+    String branchLlOrder = '',
+    String stationName = '',
+    String stationLlOrder = '',
+
     bool notificationsEnabled = true,
-  }) =>
-      _dataSource.insertLink(
-        name: name,
-        ipAddress: ipAddress,
-        site: site,
-        type: type,
-        interval: interval,
-        notes: notes,
-        notificationsEnabled: notificationsEnabled,
-      );
+  }) => _dataSource.insertLink(
+    name: name,
+    ipAddress: ipAddress,
+    site: site,
+    type: type,
+    interval: interval,
+    notes: notes,
+    branchName: branchName.trim(),
+    branchLlOrder: branchLlOrder.trim(),
+    stationName: stationName.trim(),
+    stationLlOrder: stationLlOrder.trim(),
+
+    notificationsEnabled: notificationsEnabled,
+  );
 
   @override
   Future<void> updateLink({
@@ -55,18 +64,29 @@ class LinkRepositoryImpl implements LinkRepository {
     required String type,
     required int interval,
     String notes = '',
-    bool notificationsEnabled = true,
-  }) =>
-      _dataSource.updateLink(
-        id: id,
-        name: name,
-        ipAddress: ipAddress,
-        site: site,
-        type: type,
-        interval: interval,
-        notes: notes,
-        notificationsEnabled: notificationsEnabled,
-      );
+    String? branchName,
+    String? branchLlOrder,
+    String? stationName,
+    String? stationLlOrder,
+
+    bool? notificationsEnabled,
+    bool? monitoringEnabled,
+  }) => _dataSource.updateLink(
+    id: id,
+    name: name,
+    ipAddress: ipAddress,
+    site: site,
+    type: type,
+    interval: interval,
+    notes: notes,
+    branchName: branchName?.trim(),
+    branchLlOrder: branchLlOrder?.trim(),
+    stationName: stationName?.trim(),
+    stationLlOrder: stationLlOrder?.trim(),
+
+    notificationsEnabled: notificationsEnabled,
+    monitoringEnabled: monitoringEnabled,
+  );
 
   @override
   Future<void> deleteLink(int id) => _dataSource.deleteLink(id);

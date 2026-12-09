@@ -149,7 +149,7 @@ abstract class AppLocalizations {
   /// No description provided for @availability.
   ///
   /// In en, this message translates to:
-  /// **'Availability'**
+  /// **'Currently reachable'**
   String get availability;
 
   /// No description provided for @lastUpdate.
@@ -191,13 +191,13 @@ abstract class AppLocalizations {
   /// No description provided for @lastCheck.
   ///
   /// In en, this message translates to:
-  /// **'Last Check'**
+  /// **'Last check'**
   String get lastCheck;
 
   /// No description provided for @uptime.
   ///
   /// In en, this message translates to:
-  /// **'Uptime'**
+  /// **'Probe success (last 500)'**
   String get uptime;
 
   /// No description provided for @search.
@@ -317,7 +317,7 @@ abstract class AppLocalizations {
   /// No description provided for @invalidInterval.
   ///
   /// In en, this message translates to:
-  /// **'Interval must be at least 5 seconds'**
+  /// **'Enter an interval from 5 to 86400 seconds'**
   String get invalidInterval;
 
   /// No description provided for @linkDetails.
@@ -725,7 +725,7 @@ abstract class AppLocalizations {
   /// No description provided for @restoreSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Database restored successfully. Please restart the app.'**
+  /// **'Database restored. Monitoring can continue without restarting.'**
   String get restoreSuccess;
 
   /// No description provided for @restoreFailed.
@@ -775,6 +775,420 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed to clear database'**
   String get clearFailed;
+
+  /// No description provided for @stale.
+  ///
+  /// In en, this message translates to:
+  /// **'Stale result'**
+  String get stale;
+
+  /// No description provided for @monitorHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Monitoring health'**
+  String get monitorHealth;
+
+  /// No description provided for @activeProbes.
+  ///
+  /// In en, this message translates to:
+  /// **'Active probes'**
+  String get activeProbes;
+
+  /// No description provided for @queuedProbes.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting probes'**
+  String get queuedProbes;
+
+  /// No description provided for @completedProbes.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed checks'**
+  String get completedProbes;
+
+  /// No description provided for @probeErrors.
+  ///
+  /// In en, this message translates to:
+  /// **'Execution errors'**
+  String get probeErrors;
+
+  /// No description provided for @lastError.
+  ///
+  /// In en, this message translates to:
+  /// **'Last execution error'**
+  String get lastError;
+
+  /// No description provided for @failureThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed checks before outage alert'**
+  String get failureThreshold;
+
+  /// No description provided for @recoveryThreshold.
+  ///
+  /// In en, this message translates to:
+  /// **'Successful checks before recovery alert'**
+  String get recoveryThreshold;
+
+  /// No description provided for @maxConcurrentPings.
+  ///
+  /// In en, this message translates to:
+  /// **'Maximum concurrent probes'**
+  String get maxConcurrentPings;
+
+  /// No description provided for @keepPingSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent samples retained per link'**
+  String get keepPingSamples;
+
+  /// No description provided for @retentionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Older raw ping samples are removed hourly. Events and outages are preserved.'**
+  String get retentionHelp;
+
+  /// No description provided for @alertConfirmationHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Live status shows the latest probe. Alerts and outages require the consecutive checks selected below.'**
+  String get alertConfirmationHelp;
+
+  /// No description provided for @confirmRestore.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace current data with this backup? A recovery backup is saved first. Invalid backups leave current data unchanged.'**
+  String get confirmRestore;
+
+  /// No description provided for @previousPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous page'**
+  String get previousPage;
+
+  /// No description provided for @nextPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Next page'**
+  String get nextPage;
+
+  /// No description provided for @page.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get page;
+
+  /// No description provided for @exportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export links CSV'**
+  String get exportCsv;
+
+  /// No description provided for @exportSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Export saved'**
+  String get exportSuccess;
+
+  /// No description provided for @exportDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Export diagnostics'**
+  String get exportDiagnostics;
+
+  /// No description provided for @diagnosticsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Exports engine counters and app version only; no passwords, IP addresses, link names, or raw error messages.'**
+  String get diagnosticsHelp;
+
+  /// No description provided for @rawSamples.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 500 probes'**
+  String get rawSamples;
+
+  /// No description provided for @pingOutputLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 500 lines · stops automatically after 10 minutes'**
+  String get pingOutputLimit;
+
+  /// No description provided for @paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get paused;
+
+  /// No description provided for @pauseLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause monitoring'**
+  String get pauseLink;
+
+  /// No description provided for @resumeLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume monitoring'**
+  String get resumeLink;
+
+  /// No description provided for @recentProbes.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent probes (up to 120)'**
+  String get recentProbes;
+
+  /// No description provided for @packetLoss.
+  ///
+  /// In en, this message translates to:
+  /// **'Probe failure rate'**
+  String get packetLoss;
+
+  /// No description provided for @jitter.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency variation (jitter)'**
+  String get jitter;
+
+  /// No description provided for @latencyRange.
+  ///
+  /// In en, this message translates to:
+  /// **'Latency range'**
+  String get latencyRange;
+
+  /// No description provided for @reportDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Outage email details'**
+  String get reportDetails;
+
+  /// No description provided for @reportDetailsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The name and location come from this link. LL Order is extracted from notes when available. Select another existing link in the email preview.'**
+  String get reportDetailsHelp;
+
+  /// No description provided for @branchName.
+  ///
+  /// In en, this message translates to:
+  /// **'Branch name'**
+  String get branchName;
+
+  /// No description provided for @branchLlOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'This link’s LL Order'**
+  String get branchLlOrder;
+
+  /// No description provided for @stationName.
+  ///
+  /// In en, this message translates to:
+  /// **'Station name'**
+  String get stationName;
+
+  /// No description provided for @stationLlOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Station LL Order'**
+  String get stationLlOrder;
+
+  /// No description provided for @previewReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview outage email'**
+  String get previewReport;
+
+  /// No description provided for @emailFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get emailFrom;
+
+  /// No description provided for @emailTo.
+  ///
+  /// In en, this message translates to:
+  /// **'To'**
+  String get emailTo;
+
+  /// No description provided for @emailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Subject'**
+  String get emailSubject;
+
+  /// No description provided for @sendEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Send email'**
+  String get sendEmail;
+
+  /// No description provided for @emailSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending email…'**
+  String get emailSending;
+
+  /// No description provided for @emailSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Email sent successfully'**
+  String get emailSent;
+
+  /// No description provided for @emailFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not send email. Please try again.'**
+  String get emailFailed;
+
+  /// No description provided for @emailMissingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete the following link details before sending:'**
+  String get emailMissingDetails;
+
+  /// No description provided for @reportOutage.
+  ///
+  /// In en, this message translates to:
+  /// **'Report an outage by email'**
+  String get reportOutage;
+
+  /// No description provided for @networkWorkspace.
+  ///
+  /// In en, this message translates to:
+  /// **'Network operations workspace'**
+  String get networkWorkspace;
+
+  /// No description provided for @desktopMonitoring.
+  ///
+  /// In en, this message translates to:
+  /// **'Link monitoring & incident response'**
+  String get desktopMonitoring;
+
+  /// No description provided for @notChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked'**
+  String get notChecked;
+
+  /// No description provided for @linksSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a link, check its health, or start a diagnostic.'**
+  String get linksSubtitle;
+
+  /// No description provided for @eventsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'A searchable history of outages and recoveries.'**
+  String get eventsSubtitle;
+
+  /// No description provided for @settingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Control monitoring, alerts and data retention.'**
+  String get settingsSubtitle;
+
+  /// No description provided for @needsAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'Needs attention'**
+  String get needsAttention;
+
+  /// No description provided for @noAttention.
+  ///
+  /// In en, this message translates to:
+  /// **'No links need attention right now.'**
+  String get noAttention;
+
+  /// No description provided for @networkOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Network overview'**
+  String get networkOverview;
+
+  /// No description provided for @connectionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection details'**
+  String get connectionDetails;
+
+  /// No description provided for @emailCc.
+  ///
+  /// In en, this message translates to:
+  /// **'CC'**
+  String get emailCc;
+
+  /// No description provided for @emailDelivery.
+  ///
+  /// In en, this message translates to:
+  /// **'Email delivery'**
+  String get emailDelivery;
+
+  /// No description provided for @emailDeliveryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Outage reports are sent to these recipients after preview.'**
+  String get emailDeliveryHelp;
+
+  /// No description provided for @copyOutput.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy output'**
+  String get copyOutput;
+
+  /// No description provided for @copied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied to clipboard'**
+  String get copied;
+
+  /// No description provided for @connectionHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, network address and location of this link.'**
+  String get connectionHelp;
+
+  /// No description provided for @filterResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Matching links'**
+  String get filterResults;
+
+  /// No description provided for @operations.
+  ///
+  /// In en, this message translates to:
+  /// **'Operations'**
+  String get operations;
+
+  /// No description provided for @stopDiagnostics.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop'**
+  String get stopDiagnostics;
+
+  /// No description provided for @closeDialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeDialog;
+
+  /// No description provided for @llOrderHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'The telecom provider’s leased-line service order. This is not an IP address or a 3G order. Use the identifier supplied by the provider.'**
+  String get llOrderHelp;
+
+  /// No description provided for @relatedReportLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Include another link / station (optional)'**
+  String get relatedReportLink;
+
+  /// No description provided for @selectedLinkOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected link only'**
+  String get selectedLinkOnly;
 }
 
 class _AppLocalizationsDelegate

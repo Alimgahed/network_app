@@ -17,6 +17,11 @@ class LinkEntity extends Equatable {
     this.lastCheck,
     this.uptimePercentage = 100,
     this.notificationsEnabled = true,
+    this.monitoringEnabled = true,
+    this.branchName = '',
+    this.branchLlOrder = '',
+    this.stationName = '',
+    this.stationLlOrder = '',
   });
 
   final int id;
@@ -32,6 +37,11 @@ class LinkEntity extends Equatable {
   final DateTime? lastCheck;
   final double uptimePercentage;
   final bool notificationsEnabled;
+  final bool monitoringEnabled;
+  final String branchName;
+  final String branchLlOrder;
+  final String stationName;
+  final String stationLlOrder;
 
   LinkEntity copyWith({
     int? id,
@@ -47,6 +57,11 @@ class LinkEntity extends Equatable {
     DateTime? lastCheck,
     double? uptimePercentage,
     bool? notificationsEnabled,
+    bool? monitoringEnabled,
+    String? branchName,
+    String? branchLlOrder,
+    String? stationName,
+    String? stationLlOrder,
   }) {
     return LinkEntity(
       id: id ?? this.id,
@@ -62,23 +77,33 @@ class LinkEntity extends Equatable {
       lastCheck: lastCheck ?? this.lastCheck,
       uptimePercentage: uptimePercentage ?? this.uptimePercentage,
       notificationsEnabled: notificationsEnabled ?? this.notificationsEnabled,
+      monitoringEnabled: monitoringEnabled ?? this.monitoringEnabled,
+      branchName: branchName ?? this.branchName,
+      branchLlOrder: branchLlOrder ?? this.branchLlOrder,
+      stationName: stationName ?? this.stationName,
+      stationLlOrder: stationLlOrder ?? this.stationLlOrder,
     );
   }
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        ipAddress,
-        site,
-        type,
-        interval,
-        notes,
-        createdAt,
-        currentStatus,
-        lastLatency,
-        lastCheck,
-        uptimePercentage,
-        notificationsEnabled,
-      ];
+    id,
+    name,
+    ipAddress,
+    site,
+    type,
+    interval,
+    notes,
+    createdAt,
+    currentStatus,
+    lastLatency,
+    lastCheck,
+    uptimePercentage,
+    notificationsEnabled,
+    monitoringEnabled,
+    branchName,
+    branchLlOrder,
+    stationName,
+    stationLlOrder,
+  ];
 }

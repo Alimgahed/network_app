@@ -1,107 +1,114 @@
+import 'dart:async';
 import 'dart:io';
-
 import 'package:network_app/core/constants/app_constants.dart';
+import 'package:network_app/core/services/command_runner.dart';
+import 'package:network_app/core/utils/ip_validator.dart';
 
-/// Result of a single ICMP ping attempt.
 class PingResult {
-  const PingResult({
-    required this.isReachable,
-    this.latencyMs,
-  });
-
+  const PingResult({required this.isReachable, this.latencyMs, this.error});
   final bool isReachable;
   final double? latencyMs;
+
+  /// Execution errors are distinct from a negative reachability result.
+  final String? error;
 }
 
-/// Executes system ping commands for network reachability checks.
 class PingService {
-  /// Pings [host] and returns reachability with round-trip latency in ms.
+  final CommandRunner _runner = CommandRunner();
+  void cancelAll() => _runner.cancelAll();
+  static String executableFor(String host) => Platform.isMacOS
+      ? (host.contains(':') ? '/sbin/ping6' : '/sbin/ping')
+      : 'ping';
+
   Future<PingResult> ping(String host) async {
+    if (!IpValidator.isValid(host)) {
+      return const PingResult(isReachable: false, error: 'Invalid IP address');
+    }
     try {
-      if (Platform.isWindows) {
-        return _pingWindows(host);
-      } else if (Platform.isMacOS || Platform.isLinux) {
-        return _pingUnix(host);
-      }
+      final args = Platform.isWindows
+          ? ['-n', '1', '-w', '${AppConstants.pingTimeoutSeconds * 1000}', host]
+          : [
+              '-c',
+              '1',
+              if (!(Platform.isMacOS && host.contains(':'))) ...[
+                '-W',
+                '${Platform.isMacOS ? AppConstants.pingTimeoutSeconds * 1000 : AppConstants.pingTimeoutSeconds}',
+              ],
+              host,
+            ];
+      final result = await _runner.run(
+        executableFor(host),
+        args,
+        timeout: const Duration(seconds: AppConstants.pingTimeoutSeconds + 2),
+      );
+      return parseResult(
+        result.exitCode,
+        '${result.stdout}',
+        '${result.stderr}',
+      );
+    } on TimeoutException {
       return const PingResult(isReachable: false);
-    } catch (_) {
-      return const PingResult(isReachable: false);
+    } catch (e) {
+      return PingResult(isReachable: false, error: 'Unable to run ping: $e');
     }
   }
 
-  Future<PingResult> _pingUnix(String host) async {
-    final timeout = Platform.isMacOS 
-        ? AppConstants.pingTimeoutSeconds * 1000 
-        : AppConstants.pingTimeoutSeconds;
-
-    final result = await Process.run(
-      'ping',
-      ['-c', '1', '-W', '$timeout', host],
-    );
-    
-    final output = result.stdout.toString();
-    final lowerOutput = output.toLowerCase();
-
-    if (result.exitCode != 0 || 
-        lowerOutput.contains('unreachable') || 
-        lowerOutput.contains('unknown host') || 
-        lowerOutput.contains('timeout')) {
-      return const PingResult(isReachable: false);
-    }
-
-    final match = RegExp(r'time[=<](\d+\.?\d*)\s*ms').firstMatch(output);
-    if (match != null) {
+  static PingResult parseResult(
+    int exitCode,
+    String output, [
+    String stderr = '',
+  ]) {
+    final text = '$output\n$stderr'.toLowerCase();
+    if (text.contains('permission denied') ||
+        text.contains('operation not permitted') ||
+        text.contains('invalid option')) {
       return PingResult(
-        isReachable: true,
-        latencyMs: double.tryParse(match.group(1)!),
+        isReachable: false,
+        error: stderr.isEmpty ? output : stderr,
       );
     }
-    return const PingResult(isReachable: false);
-  }
-
-  Future<PingResult> _pingWindows(String host) async {
-    final result = await Process.run(
-      'ping',
-      ['-n', '1', '-w', '${AppConstants.pingTimeoutSeconds * 1000}', host],
-    );
-    
-    final output = result.stdout.toString();
-    final lowerOutput = output.toLowerCase();
-
-    if (result.exitCode != 0 || 
-        lowerOutput.contains('unreachable') || 
-        lowerOutput.contains('could not find host') || 
-        lowerOutput.contains('timed out') ||
-        lowerOutput.contains('failure')) {
+    if (text.contains('unreachable') ||
+        text.contains('timed out') ||
+        text.contains('100% packet loss') ||
+        text.contains('100.0% packet loss') ||
+        exitCode == 1 ||
+        exitCode == 2 && text.contains('timeout')) {
       return const PingResult(isReachable: false);
     }
-
-    final match = RegExp(r'Average = (\d+)ms').firstMatch(output) ??
-        RegExp(r'time[=<](\d+)ms').firstMatch(output);
-    if (match != null) {
+    if (exitCode != 0) {
       return PingResult(
-        isReachable: true,
-        latencyMs: double.tryParse(match.group(1)!),
+        isReachable: false,
+        error: 'Ping exited with $exitCode: $stderr',
       );
     }
-    return const PingResult(isReachable: false);
+    final match =
+        RegExp(
+          r'(?:time|temps|zeit|tempo|время)\s*[=<]\s*(\d+(?:[.,]\d+)?)\s*ms',
+          caseSensitive: false,
+        ).firstMatch(output) ??
+        RegExp(
+          r'Average\s*=\s*(\d+(?:\.\d+)?)\s*ms',
+          caseSensitive: false,
+        ).firstMatch(output);
+    if (match == null) {
+      return const PingResult(
+        isReachable: false,
+        error: 'Unrecognized ping output',
+      );
+    }
+    return PingResult(
+      isReachable: true,
+      latencyMs: double.tryParse(match.group(1)!.replaceAll(',', '.')),
+    );
   }
 
-  /// Starts a continuous ping and yields the output line by line.
-  Stream<String> pingStream(String host) async* {
-    Process? process;
-    try {
-      if (Platform.isWindows) {
-        process = await Process.start('ping', ['-t', host]);
-      } else {
-        process = await Process.start('ping', [host]);
-      }
-
-      await for (final line in process.stdout.transform(const SystemEncoding().decoder)) {
-        yield line;
-      }
-    } finally {
-      process?.kill();
+  Stream<String> pingStream(String host) {
+    if (!IpValidator.isValid(host)) {
+      return Stream.error(ArgumentError('Invalid IP address'));
     }
+    return _runner.stream(executableFor(host), [
+      if (Platform.isWindows) '-t',
+      host,
+    ]);
   }
 }

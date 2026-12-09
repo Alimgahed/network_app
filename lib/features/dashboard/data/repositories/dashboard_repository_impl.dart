@@ -12,24 +12,29 @@ class DashboardRepositoryImpl implements DashboardRepository {
 
   @override
   Stream<DashboardStatsEntity> watchStats() {
-    return _linkRepository.watchLinks().map(_computeStats);
+    return _linkRepository.watchLinks().map(computeStats);
   }
 
   @override
   Future<DashboardStatsEntity> getStats() async {
     final links = await _linkRepository.getLinks();
-    return _computeStats(links);
+    return computeStats(links);
   }
 
-  DashboardStatsEntity _computeStats(List<LinkEntity> links) {
+  static DashboardStatsEntity computeStats(List<LinkEntity> links) {
     final total = links.length;
-    final online = links.where((l) => l.currentStatus == LinkStatus.online).length;
-    final offline = links.where((l) => l.currentStatus == LinkStatus.offline).length;
-    final highLatency =
-        links.where((l) => l.currentStatus == LinkStatus.highLatency).length;
+    final online = links
+        .where((l) => l.currentStatus == LinkStatus.online)
+        .length;
+    final offline = links
+        .where((l) => l.currentStatus == LinkStatus.offline)
+        .length;
+    final highLatency = links
+        .where((l) => l.currentStatus == LinkStatus.highLatency)
+        .length;
 
     final reachable = online + highLatency;
-    final availability = total == 0 ? 100.0 : (reachable / total) * 100;
+    final availability = total == 0 ? double.nan : (reachable / total) * 100;
 
     DateTime? lastUpdate;
     for (final link in links) {

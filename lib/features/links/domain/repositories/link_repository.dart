@@ -20,6 +20,11 @@ abstract class LinkRepository {
     required String type,
     required int interval,
     String notes = '',
+    String branchName = '',
+    String branchLlOrder = '',
+    String stationName = '',
+    String stationLlOrder = '',
+
     bool notificationsEnabled = true,
   });
 
@@ -31,7 +36,13 @@ abstract class LinkRepository {
     required String type,
     required int interval,
     String notes = '',
-    bool notificationsEnabled = true,
+    String? branchName,
+    String? branchLlOrder,
+    String? stationName,
+    String? stationLlOrder,
+
+    bool? notificationsEnabled,
+    bool? monitoringEnabled,
   });
 
   Future<void> deleteLink(int id);

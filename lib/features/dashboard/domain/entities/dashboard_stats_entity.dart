@@ -20,11 +20,11 @@ class DashboardStatsEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        totalLinks,
-        onlineLinks,
-        offlineLinks,
-        highLatencyLinks,
-        availabilityPercentage,
-        lastUpdate,
-      ];
+    totalLinks,
+    onlineLinks,
+    offlineLinks,
+    highLatencyLinks,
+    availabilityPercentage,
+    lastUpdate,
+  ];
 }

@@ -20,8 +20,18 @@ class DateFormatter {
     }
   }
 
-  static String formatRelative(DateTime dateTime) {
-    final diff = DateTime.now().difference(dateTime);
+  static String formatRelative(DateTime dateTime, {String locale = 'en'}) {
+    final seconds = DateTime.now()
+        .difference(dateTime)
+        .inSeconds
+        .clamp(0, 2147483647);
+    final diff = Duration(seconds: seconds);
+    if (locale == 'ar') {
+      if (diff.inSeconds < 60) return 'منذ ${diff.inSeconds} ثانية';
+      if (diff.inMinutes < 60) return 'منذ ${diff.inMinutes} دقيقة';
+      if (diff.inHours < 24) return 'منذ ${diff.inHours} ساعة';
+      return 'منذ ${diff.inDays} يوم';
+    }
     if (diff.inSeconds < 60) return '${diff.inSeconds}s ago';
     if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
     if (diff.inHours < 24) return '${diff.inHours}h ago';
@@ -41,5 +51,6 @@ class DateFormatter {
     return '${duration.inSeconds}s';
   }
 
-  static String formatUptime(double percentage) => '${percentage.toStringAsFixed(2)}%';
+  static String formatUptime(double percentage) =>
+      percentage.isNaN ? '—' : '${percentage.toStringAsFixed(2)}%';
 }

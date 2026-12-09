@@ -37,19 +37,19 @@ class LinkDetailsEntity extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        name,
-        ipAddress,
-        site,
-        type,
-        interval,
-        notes,
-        currentStatus,
-        lastPing,
-        averageLatency,
-        outageCount,
-        currentDowntime,
-        lastOnlineTime,
-        uptimePercentage,
-      ];
+    id,
+    name,
+    ipAddress,
+    site,
+    type,
+    interval,
+    notes,
+    currentStatus,
+    lastPing,
+    averageLatency,
+    outageCount,
+    currentDowntime,
+    lastOnlineTime,
+    uptimePercentage,
+  ];
 }

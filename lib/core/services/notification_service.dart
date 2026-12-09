@@ -7,9 +7,7 @@ class NotificationService {
 
   Future<void> initialize() async {
     if (_initialized) return;
-    await localNotifier.setup(
-      appName: AppConstants.appName,
-    );
+    await localNotifier.setup(appName: AppConstants.appName);
     _initialized = true;
   }
 

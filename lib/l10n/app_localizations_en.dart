@@ -33,7 +33,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get offlineLinks => 'Offline Links';
 
   @override
-  String get availability => 'Availability';
+  String get availability => 'Currently reachable';
 
   @override
   String get lastUpdate => 'Last Update';
@@ -54,10 +54,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latency => 'Latency';
 
   @override
-  String get lastCheck => 'Last Check';
+  String get lastCheck => 'Last check';
 
   @override
-  String get uptime => 'Uptime';
+  String get uptime => 'Probe success (last 500)';
 
   @override
   String get search => 'Search...';
@@ -117,7 +117,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidIp => 'Invalid IP address';
 
   @override
-  String get invalidInterval => 'Interval must be at least 5 seconds';
+  String get invalidInterval => 'Enter an interval from 5 to 86400 seconds';
 
   @override
   String get linkDetails => 'Link Details';
@@ -324,7 +324,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreSuccess =>
-      'Database restored successfully. Please restart the app.';
+      'Database restored. Monitoring can continue without restarting.';
 
   @override
   String get restoreFailed => 'Failed to restore database';
@@ -350,4 +350,224 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get clearFailed => 'Failed to clear database';
+
+  @override
+  String get stale => 'Stale result';
+
+  @override
+  String get monitorHealth => 'Monitoring health';
+
+  @override
+  String get activeProbes => 'Active probes';
+
+  @override
+  String get queuedProbes => 'Waiting probes';
+
+  @override
+  String get completedProbes => 'Completed checks';
+
+  @override
+  String get probeErrors => 'Execution errors';
+
+  @override
+  String get lastError => 'Last execution error';
+
+  @override
+  String get failureThreshold => 'Failed checks before outage alert';
+
+  @override
+  String get recoveryThreshold => 'Successful checks before recovery alert';
+
+  @override
+  String get maxConcurrentPings => 'Maximum concurrent probes';
+
+  @override
+  String get keepPingSamples => 'Recent samples retained per link';
+
+  @override
+  String get retentionHelp =>
+      'Older raw ping samples are removed hourly. Events and outages are preserved.';
+
+  @override
+  String get alertConfirmationHelp =>
+      'Live status shows the latest probe. Alerts and outages require the consecutive checks selected below.';
+
+  @override
+  String get confirmRestore =>
+      'Replace current data with this backup? A recovery backup is saved first. Invalid backups leave current data unchanged.';
+
+  @override
+  String get previousPage => 'Previous page';
+
+  @override
+  String get nextPage => 'Next page';
+
+  @override
+  String get page => 'Page';
+
+  @override
+  String get exportCsv => 'Export links CSV';
+
+  @override
+  String get exportSuccess => 'Export saved';
+
+  @override
+  String get exportDiagnostics => 'Export diagnostics';
+
+  @override
+  String get diagnosticsHelp =>
+      'Exports engine counters and app version only; no passwords, IP addresses, link names, or raw error messages.';
+
+  @override
+  String get rawSamples => 'Last 500 probes';
+
+  @override
+  String get pingOutputLimit =>
+      'Last 500 lines · stops automatically after 10 minutes';
+
+  @override
+  String get paused => 'Paused';
+
+  @override
+  String get pauseLink => 'Pause monitoring';
+
+  @override
+  String get resumeLink => 'Resume monitoring';
+
+  @override
+  String get recentProbes => 'Recent probes (up to 120)';
+
+  @override
+  String get packetLoss => 'Probe failure rate';
+
+  @override
+  String get jitter => 'Latency variation (jitter)';
+
+  @override
+  String get latencyRange => 'Latency range';
+
+  @override
+  String get reportDetails => 'Outage email details';
+
+  @override
+  String get reportDetailsHelp =>
+      'The name and location come from this link. LL Order is extracted from notes when available. Select another existing link in the email preview.';
+
+  @override
+  String get branchName => 'Branch name';
+
+  @override
+  String get branchLlOrder => 'This link’s LL Order';
+
+  @override
+  String get stationName => 'Station name';
+
+  @override
+  String get stationLlOrder => 'Station LL Order';
+
+  @override
+  String get previewReport => 'Preview outage email';
+
+  @override
+  String get emailFrom => 'From';
+
+  @override
+  String get emailTo => 'To';
+
+  @override
+  String get emailSubject => 'Subject';
+
+  @override
+  String get sendEmail => 'Send email';
+
+  @override
+  String get emailSending => 'Sending email…';
+
+  @override
+  String get emailSent => 'Email sent successfully';
+
+  @override
+  String get emailFailed => 'Could not send email. Please try again.';
+
+  @override
+  String get emailMissingDetails =>
+      'Complete the following link details before sending:';
+
+  @override
+  String get reportOutage => 'Report an outage by email';
+
+  @override
+  String get networkWorkspace => 'Network operations workspace';
+
+  @override
+  String get desktopMonitoring => 'Link monitoring & incident response';
+
+  @override
+  String get notChecked => 'Not checked';
+
+  @override
+  String get linksSubtitle =>
+      'Find a link, check its health, or start a diagnostic.';
+
+  @override
+  String get eventsSubtitle =>
+      'A searchable history of outages and recoveries.';
+
+  @override
+  String get settingsSubtitle =>
+      'Control monitoring, alerts and data retention.';
+
+  @override
+  String get needsAttention => 'Needs attention';
+
+  @override
+  String get noAttention => 'No links need attention right now.';
+
+  @override
+  String get networkOverview => 'Network overview';
+
+  @override
+  String get connectionDetails => 'Connection details';
+
+  @override
+  String get emailCc => 'CC';
+
+  @override
+  String get emailDelivery => 'Email delivery';
+
+  @override
+  String get emailDeliveryHelp =>
+      'Outage reports are sent to these recipients after preview.';
+
+  @override
+  String get copyOutput => 'Copy output';
+
+  @override
+  String get copied => 'Copied to clipboard';
+
+  @override
+  String get connectionHelp =>
+      'Name, network address and location of this link.';
+
+  @override
+  String get filterResults => 'Matching links';
+
+  @override
+  String get operations => 'Operations';
+
+  @override
+  String get stopDiagnostics => 'Stop';
+
+  @override
+  String get closeDialog => 'Close';
+
+  @override
+  String get llOrderHelp =>
+      'The telecom provider’s leased-line service order. This is not an IP address or a 3G order. Use the identifier supplied by the provider.';
+
+  @override
+  String get relatedReportLink => 'Include another link / station (optional)';
+
+  @override
+  String get selectedLinkOnly => 'Selected link only';
 }

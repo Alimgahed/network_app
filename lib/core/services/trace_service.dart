@@ -1,173 +1,114 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
+import 'package:network_app/core/services/command_runner.dart';
+import 'package:network_app/core/services/ping_service.dart';
+import 'package:network_app/core/utils/ip_validator.dart';
 
-/// Network path diagnostics using ping TTL probes (macOS/Linux) or tracert (Windows).
 class TraceService {
-  static const int _maxHops = 15;
-  static const Duration _timeout = Duration(seconds: 90);
+  static const int maxHops = 15;
+  final _runner = CommandRunner();
 
-  String get _pingExecutable {
-    if (Platform.isMacOS) return '/sbin/ping';
-    if (Platform.isLinux) return '/bin/ping';
-    return 'ping';
-  }
+  static List<String> probeArguments(
+    String host,
+    int ttl, {
+    required bool macOS,
+  }) => [
+    '-c',
+    '1',
+    macOS ? (host.contains(':') ? '-h' : '-m') : '-t',
+    '$ttl',
+    if (!(macOS && host.contains(':'))) ...['-W', macOS ? '2000' : '2'],
+    host,
+  ];
 
-  /// Streams trace output as it is produced.
-  Stream<String> traceStream(String host) async* {
-    if (Platform.isWindows) {
-      yield* _traceViaTracert(host);
-    } else {
-      yield* _traceViaPing(host);
+  Stream<String> traceStream(String host) {
+    if (!IpValidator.isValid(host)) {
+      return Stream.error(ArgumentError('Invalid IP address'));
     }
-  }
+    late StreamController<String> controller;
+    var cancelled = false;
+    StreamSubscription<String>? windows;
+    final buffer = StringBuffer('Trace to $host ($maxHops hops max)\n\n');
+    void emit() {
+      if (!cancelled) controller.add(buffer.toString());
+    }
 
-  /// ICMP TTL probe trace — works where `traceroute` is blocked by macOS.
-  Stream<String> _traceViaPing(String host) async* {
-    final buffer = StringBuffer()
-      ..writeln('Trace to $host ($_maxHops hops max)')
-      ..writeln('Method: ICMP ping (TTL probe)')
-      ..writeln('Command: $_pingExecutable -c 1 -m <ttl> $host')
-      ..writeln();
-    yield buffer.toString();
-
-    for (var ttl = 1; ttl <= _maxHops; ttl++) {
+    Future<void> run() async {
       try {
-        final result = await Process.run(
-          _pingExecutable,
-          ['-c', '1', '-m', '$ttl', '-W', '2', host],
-        );
-        final output = '${result.stdout}${result.stderr}';
-        final hop = _parsePingHop(output, host, result.exitCode);
-
-        if (hop.reachedDestination) {
-          buffer.writeln(
-            hop.latencyMs != null
-                ? ' $ttl  ${hop.address}  ${hop.latencyMs!.toStringAsFixed(1)} ms'
-                : ' $ttl  ${hop.address}',
-          );
-          buffer.writeln('\nTrace complete.');
-          yield buffer.toString();
+        emit();
+        if (Platform.isWindows) {
+          windows = _runner
+              .stream('tracert', [
+                '-d',
+                '-h',
+                '$maxHops',
+                '-w',
+                '2000',
+                host,
+              ], timeout: const Duration(seconds: 90))
+              .listen(
+                (chunk) {
+                  buffer.write(chunk);
+                  emit();
+                },
+                onError: (Object e) {
+                  if (!cancelled) controller.addError(e);
+                },
+                onDone: () {
+                  if (!cancelled) unawaited(controller.close());
+                },
+              );
           return;
         }
-
-        if (hop.address != null) {
-          buffer.writeln(
-            hop.latencyMs != null
-                ? ' $ttl  ${hop.address}  ${hop.latencyMs!.toStringAsFixed(1)} ms'
-                : ' $ttl  ${hop.address}',
-          );
-        } else {
-          buffer.writeln(' $ttl  *');
+        final stopwatch = Stopwatch()..start();
+        for (
+          var ttl = 1;
+          ttl <= maxHops && !cancelled && stopwatch.elapsed.inSeconds < 90;
+          ttl++
+        ) {
+          try {
+            final result = await _runner.run(
+              PingService.executableFor(host),
+              probeArguments(host, ttl, macOS: Platform.isMacOS),
+              timeout: const Duration(seconds: 4),
+            );
+            if (cancelled) return;
+            final output = '${result.stdout}${result.stderr}';
+            final reply = RegExp(
+              r'(?:from|From)\s+(.+?)(?::\s|\s+icmp_seq)',
+            ).firstMatch(output)?.group(1);
+            final reached =
+                result.exitCode == 0 &&
+                RegExp(r'time[=<]').hasMatch(output) &&
+                !output.toLowerCase().contains('exceeded');
+            buffer.writeln('$ttl  ${reply ?? '*'}');
+            if (reached) {
+              buffer.writeln('\nTrace complete.');
+              emit();
+              return;
+            }
+          } on TimeoutException {
+            buffer.writeln('$ttl  *');
+          }
+          emit();
         }
-      } catch (e) {
-        buffer.writeln(' $ttl  *  ($e)');
+        buffer.writeln('\nTrace stopped at $maxHops hops.');
+        emit();
+      } catch (e, stack) {
+        if (!cancelled) controller.addError(e, stack);
+      } finally {
+        if (!Platform.isWindows && !cancelled) await controller.close();
       }
-
-      yield buffer.toString();
-      await Future<void>.delayed(const Duration(milliseconds: 100));
     }
 
-    buffer.writeln('\nTrace stopped at $_maxHops hops.');
-    yield buffer.toString();
+    controller = StreamController<String>(
+      onListen: () => unawaited(run()),
+      onCancel: () async {
+        cancelled = true;
+        _runner.cancelAll();
+        await windows?.cancel();
+      },
+    );
+    return controller.stream;
   }
-
-  _PingHop _parsePingHop(String output, String host, int exitCode) {
-    final lower = output.toLowerCase();
-
-    if (lower.contains('time to live exceeded')) {
-      final match = RegExp(
-        r'from ([^\s:]+):.*time to live exceeded',
-        caseSensitive: false,
-      ).firstMatch(output);
-      return _PingHop(address: match?.group(1));
-    }
-
-    final reply = RegExp(
-      r'from ([^\s:]+):.*?(?:time[=<])([\d.]+)\s*ms',
-      caseSensitive: false,
-    ).firstMatch(output);
-
-    if (reply != null) {
-      final address = reply.group(1)!;
-      final latency = double.tryParse(reply.group(2)!);
-      final reached = exitCode == 0 &&
-          !lower.contains('time to live exceeded') &&
-          (address == host || lower.contains('bytes from $host'));
-      return _PingHop(
-        address: address,
-        latencyMs: latency,
-        reachedDestination: reached,
-      );
-    }
-
-    return const _PingHop();
-  }
-
-  /// Windows tracert fallback.
-  Stream<String> _traceViaTracert(String host) async* {
-    const executable = 'tracert';
-    final args = ['-d', '-h', '$_maxHops', '-w', '2000', host];
-    final buffer = StringBuffer('Running: $executable ${args.join(' ')}\n\n');
-    yield buffer.toString();
-
-    late final Process process;
-    try {
-      process = await Process.start(executable, args, runInShell: true);
-    } catch (e) {
-      buffer
-        ..writeln('Failed to start tracert.')
-        ..writeln('Error: $e');
-      yield buffer.toString();
-      return;
-    }
-
-    final done = Completer<void>();
-    Timer? killTimer;
-
-    void append(String chunk) {
-      if (chunk.isEmpty) return;
-      buffer.write(chunk);
-    }
-
-    final stdoutSub = process.stdout
-        .transform(utf8.decoder)
-        .listen(append, onError: (Object e) => append('stdout error: $e\n'));
-    final stderrSub = process.stderr
-        .transform(utf8.decoder)
-        .listen(append, onError: (Object e) => append('stderr error: $e\n'));
-
-    killTimer = Timer(_timeout, () {
-      append('\n\nTrace timed out after ${_timeout.inSeconds}s.');
-      process.kill();
-      if (!done.isCompleted) done.complete();
-    });
-
-    process.exitCode.then((code) {
-      killTimer?.cancel();
-      if (code != 0) append('\n\nExit code: $code');
-      if (!done.isCompleted) done.complete();
-    });
-
-    while (!done.isCompleted) {
-      await Future<void>.delayed(const Duration(milliseconds: 250));
-      yield buffer.toString();
-    }
-
-    await stdoutSub.cancel();
-    await stderrSub.cancel();
-    yield buffer.toString();
-  }
-}
-
-class _PingHop {
-  const _PingHop({
-    this.address,
-    this.latencyMs,
-    this.reachedDestination = false,
-  });
-
-  final String? address;
-  final double? latencyMs;
-  final bool reachedDestination;
 }

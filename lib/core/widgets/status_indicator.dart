@@ -18,11 +18,13 @@ class StatusIndicator extends StatelessWidget {
   final double size;
 
   Color get _color => switch (status) {
-        LinkStatus.online => AppColors.success,
-        LinkStatus.offline => AppColors.error,
-        LinkStatus.highLatency => AppColors.warning,
-        LinkStatus.unknown => AppColors.textMuted,
-      };
+    LinkStatus.online => AppColors.success,
+    LinkStatus.offline => AppColors.error,
+    LinkStatus.highLatency => AppColors.warning,
+    LinkStatus.unknown => AppColors.textMuted,
+    LinkStatus.stale => AppColors.textMuted,
+    LinkStatus.paused => AppColors.textMuted,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -32,17 +34,7 @@ class StatusIndicator extends StatelessWidget {
         Container(
           width: size,
           height: size,
-          decoration: BoxDecoration(
-            color: _color,
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: _color.withValues(alpha: 0.5),
-                blurRadius: 6,
-                spreadRadius: 1,
-              ),
-            ],
-          ),
+          decoration: BoxDecoration(color: _color, shape: BoxShape.circle),
         ),
         if (showLabel && label != null) ...[
           const SizedBox(width: 8),

@@ -15,6 +15,10 @@ class AddLinkUseCase {
     required String type,
     required int interval,
     String notes = '',
+    String branchName = '',
+    String branchLlOrder = '',
+    String stationName = '',
+    String stationLlOrder = '',
   }) {
     _validate(name, ipAddress, interval);
     return _repository.addLink(
@@ -24,6 +28,10 @@ class AddLinkUseCase {
       type: type,
       interval: interval,
       notes: notes.trim(),
+      branchName: branchName.trim(),
+      branchLlOrder: branchLlOrder.trim(),
+      stationName: stationName.trim(),
+      stationLlOrder: stationLlOrder.trim(),
     );
   }
 
@@ -34,8 +42,9 @@ class AddLinkUseCase {
     if (!IpValidator.isValid(ip)) {
       throw ArgumentError('Invalid IP address');
     }
-    if (interval < AppConstants.minPingIntervalSeconds) {
-      throw ArgumentError('Interval too short');
+    if (interval < AppConstants.minPingIntervalSeconds ||
+        interval > AppConstants.maxPingIntervalSeconds) {
+      throw ArgumentError('Interval must be between 5 and 86400 seconds');
     }
   }
 }
