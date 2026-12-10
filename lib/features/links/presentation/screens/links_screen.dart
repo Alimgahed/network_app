@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:network_app/features/links/presentation/widgets/link_overview_card.dart';
 import 'package:network_app/core/widgets/workspace_header.dart';
 import 'package:network_app/core/widgets/stat_card.dart';
 import 'package:network_app/core/widgets/link_status_badge.dart';
@@ -35,6 +36,7 @@ class LinksScreen extends ConsumerStatefulWidget {
 class _LinksScreenState extends ConsumerState<LinksScreen> {
   final _searchController = TextEditingController();
   bool _filtersVisible = true;
+  bool _gridView = true;
   final _checkingLinkIds = <int>{};
   final _reportingLinkIds = <int>{};
   String _searchQuery = '';
@@ -429,6 +431,7 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                   children: [
                     PageHeader(
                       icon: Icons.lan_outlined,
+                      compact: true,
                       transparent: true,
                       title: l10n.links,
                       subtitle: l10n.linksSubtitle,
@@ -460,6 +463,7 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                             final cards = [
                               StatCard(
                                 waves: true,
+                                compact: true,
                                 title: l10n.totalLinks,
                                 value: '${links.length}',
                                 icon: Icons.lan_outlined,
@@ -467,6 +471,7 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                               ),
                               StatCard(
                                 waves: true,
+                                compact: true,
                                 title: l10n.onlineLinks,
                                 value:
                                     '${links.where((l) => l.currentStatus == LinkStatus.online).length}',
@@ -475,6 +480,7 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                               ),
                               StatCard(
                                 waves: true,
+                                compact: true,
                                 title: l10n.offlineLinks,
                                 value:
                                     '${links.where((l) => l.currentStatus == LinkStatus.offline).length}',
@@ -483,6 +489,7 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                               ),
                               StatCard(
                                 waves: true,
+                                compact: true,
                                 title: LinkStatusBadge.label(
                                   LinkStatus.highLatency,
                                   l10n,
@@ -516,9 +523,9 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                       child: Card(
                         child: Padding(
                           padding: const EdgeInsets.all(16),
-                          child: Column(
-                            children: [
-                              Row(
+                          child: LayoutBuilder(
+                            builder: (context, c) {
+                              final search = Row(
                                 children: [
                                   Expanded(
                                     child: TextField(
@@ -554,6 +561,18 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                                       () => _filtersVisible = !_filtersVisible,
                                     ),
                                   ),
+                                  IconButton(
+                                    tooltip: _gridView
+                                        ? l10n.listView
+                                        : l10n.gridView,
+                                    icon: Icon(
+                                      _gridView
+                                          ? Icons.view_list_outlined
+                                          : Icons.grid_view_rounded,
+                                    ),
+                                    onPressed: () =>
+                                        setState(() => _gridView = !_gridView),
+                                  ),
                                   PopupMenuButton<_LinkSortField>(
                                     tooltip: l10n.sortBy,
                                     icon: Icon(
@@ -584,37 +603,52 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                                     ],
                                   ),
                                 ],
-                              ),
-                              const SizedBox(height: 12),
-                              if (_filtersVisible)
-                                Align(
-                                  alignment: AlignmentDirectional.centerStart,
-                                  child: Wrap(
-                                    spacing: 8,
-                                    runSpacing: 8,
-                                    children: [
-                                      ChoiceChip(
-                                        label: Text(l10n.all),
-                                        selected: _statusFilter == null,
+                              );
+                              final filters = Align(
+                                alignment: AlignmentDirectional.centerStart,
+                                child: Wrap(
+                                  spacing: 8,
+                                  runSpacing: 8,
+                                  children: [
+                                    ChoiceChip(
+                                      label: Text(l10n.all),
+                                      selected: _statusFilter == null,
+                                      onSelected: (_) =>
+                                          setState(() => _statusFilter = null),
+                                    ),
+                                    ...LinkStatus.values.map(
+                                      (status) => ChoiceChip(
+                                        label: Text(
+                                          LinkStatusBadge.label(status, l10n),
+                                        ),
+                                        selected: _statusFilter == status,
                                         onSelected: (_) => setState(
-                                          () => _statusFilter = null,
+                                          () => _statusFilter = status,
                                         ),
                                       ),
-                                      ...LinkStatus.values.map(
-                                        (status) => ChoiceChip(
-                                          label: Text(
-                                            LinkStatusBadge.label(status, l10n),
-                                          ),
-                                          selected: _statusFilter == status,
-                                          onSelected: (_) => setState(
-                                            () => _statusFilter = status,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                            ],
+                              );
+                              if (c.maxWidth >= 1000 && _filtersVisible) {
+                                return Row(
+                                  children: [
+                                    SizedBox(width: 370, child: search),
+                                    const SizedBox(width: 16),
+                                    Expanded(child: filters),
+                                  ],
+                                );
+                              }
+                              return Column(
+                                children: [
+                                  search,
+                                  if (_filtersVisible) ...[
+                                    const SizedBox(height: 8),
+                                    filters,
+                                  ],
+                                ],
+                              );
+                            },
                           ),
                         ),
                       ),
@@ -658,6 +692,41 @@ class _LinksScreenState extends ConsumerState<LinksScreen> {
                         });
                       },
                       child: Text(l10n.clearFilters),
+                    ),
+                  );
+                }
+                if (_gridView) {
+                  return Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                    child: LayoutBuilder(
+                      builder: (context, c) {
+                        final scale =
+                            MediaQuery.textScalerOf(context).scale(14) / 14;
+                        final columns = LinkOverviewCard.columnsFor(
+                          c.maxWidth,
+                          scale,
+                        );
+                        return GridView.builder(
+                          key: const PageStorageKey('links-overview-grid'),
+                          gridDelegate:
+                              SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: columns,
+                                crossAxisSpacing: 10,
+                                mainAxisSpacing: 8,
+                                mainAxisExtent: 84 * scale,
+                              ),
+                          itemCount: filtered.length,
+                          itemBuilder: (context, index) {
+                            final link = filtered[index];
+                            return LinkOverviewCard(
+                              key: ValueKey('link-card-${link.id}'),
+                              link: link,
+                              actions: _buildLinkActionsMenu(link, l10n),
+                              onTap: () => context.go('/links/${link.id}'),
+                            );
+                          },
+                        );
+                      },
                     ),
                   );
                 }

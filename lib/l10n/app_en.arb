@@ -181,5 +181,7 @@
   "closeDialog": "Close",
   "llOrderHelp": "The telecom provider’s leased-line service order. This is not an IP address or a 3G order. Use the identifier supplied by the provider.",
   "relatedReportLink": "Include another link / station (optional)",
-  "selectedLinkOnly": "Selected link only"
+  "selectedLinkOnly": "Selected link only",
+  "gridView": "Card view",
+  "listView": "Table view"
 }

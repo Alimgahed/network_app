@@ -570,4 +570,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get selectedLinkOnly => 'Selected link only';
+
+  @override
+  String get gridView => 'Card view';
+
+  @override
+  String get listView => 'Table view';
 }

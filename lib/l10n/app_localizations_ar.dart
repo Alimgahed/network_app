@@ -562,4 +562,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get selectedLinkOnly => 'الرابط المحدد فقط';
+
+  @override
+  String get gridView => 'عرض الكروت';
+
+  @override
+  String get listView => 'عرض الجدول';
 }

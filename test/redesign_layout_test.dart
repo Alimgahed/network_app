@@ -33,7 +33,7 @@ import 'package:network_app/l10n/app_localizations.dart';
 void main() {
   final snapshot = Platform.environment['NETWORK_APP_AUDIT_SNAPSHOT'];
   for (final language in ['en', 'ar']) {
-    for (final width in [390.0, 850.0, 1440.0]) {
+    for (final width in [390.0, 850.0, 1440.0, 1920.0]) {
       testWidgets('navigation and form $language $width', (tester) async {
         await tester.binding.setSurfaceSize(Size(width, 1000));
         addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -211,6 +211,15 @@ void main() {
             reason: '$route at $width $language',
           );
           await capture(route.substring(1));
+          if (route == '/links' && links.isNotEmpty) {
+            final grid = tester.widget<GridView>(find.byType(GridView));
+            final layout =
+                grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+            if (width == 390) expect(layout.crossAxisCount, 1);
+            if (width == 1920) expect(layout.crossAxisCount, greaterThan(3));
+            expect(grid.childrenDelegate.estimatedChildCount, links.length);
+          }
+
           if (route == '/events' && width == 1440) {
             final l = AppLocalizations.of(
               tester.element(find.byType(EventsScreen)),
@@ -239,18 +248,31 @@ void main() {
             );
           }
           if (route == '/links' && width == 1440 && links.isNotEmpty) {
+            final labels = AppLocalizations.of(
+              tester.element(find.byType(LinksScreen)),
+            )!;
+            await tester.tap(find.byTooltip(labels.listView));
+            await tester.pumpAndSettle();
+            expect(find.byType(GridView), findsNothing);
+            await tester.tap(find.byTooltip(labels.gridView));
+            await tester.pumpAndSettle();
+            expect(find.byType(GridView), findsOneWidget);
+
             await tester.enterText(
               find.byType(TextField).first,
               links.first.ipAddress,
             );
             await tester.pumpAndSettle();
-            final l = AppLocalizations.of(
-              tester.element(find.byType(LinksScreen)),
-            )!;
             final matched = links
                 .where((link) => link.ipAddress.contains(links.first.ipAddress))
                 .length;
-            expect(find.text('${l.filterResults}: $matched'), findsOneWidget);
+            expect(
+              tester
+                  .widget<GridView>(find.byType(GridView))
+                  .childrenDelegate
+                  .estimatedChildCount,
+              matched,
+            );
             await tester.enterText(find.byType(TextField).first, '');
             await tester.pumpAndSettle();
             expect(tester.takeException(), isNull);

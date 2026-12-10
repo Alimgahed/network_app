@@ -4,8 +4,13 @@ import 'package:network_app/core/theme/app_colors.dart';
 import 'package:network_app/l10n/app_localizations.dart';
 
 class LinkStatusBadge extends StatelessWidget {
-  const LinkStatusBadge({super.key, required this.status});
+  const LinkStatusBadge({
+    super.key,
+    required this.status,
+    this.compact = false,
+  });
   final LinkStatus status;
+  final bool compact;
   static String label(LinkStatus s, AppLocalizations l) => switch (s) {
     LinkStatus.online => l.online,
     LinkStatus.offline => l.offline,
@@ -24,7 +29,10 @@ class LinkStatusBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = color(status);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      padding: EdgeInsets.symmetric(
+        horizontal: compact ? 6 : 10,
+        vertical: compact ? 2 : 6,
+      ),
       decoration: BoxDecoration(
         color: c.withValues(alpha: .08),
         borderRadius: BorderRadius.circular(6),
@@ -48,6 +56,8 @@ class LinkStatusBadge extends StatelessWidget {
           Flexible(
             child: Text(
               label(status, AppLocalizations.of(context)!),
+              maxLines: compact ? 1 : null,
+              overflow: compact ? TextOverflow.ellipsis : null,
               style: TextStyle(
                 color: c,
                 fontSize: 12,

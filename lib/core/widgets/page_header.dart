@@ -9,15 +9,16 @@ class PageHeader extends StatelessWidget {
     this.actions,
     this.icon,
     this.transparent = false,
+    this.compact = false,
   });
   final IconData? icon;
-  final bool transparent;
+  final bool transparent, compact;
   final String title;
   final String? subtitle;
   final List<Widget>? actions;
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(24),
+    padding: EdgeInsets.symmetric(horizontal: 24, vertical: compact ? 12 : 24),
     decoration: BoxDecoration(
       color: transparent ? Colors.transparent : AppColors.surface,
       border: transparent

@@ -11,8 +11,9 @@ class StatCard extends StatelessWidget {
     required this.accentColor,
     this.subtitle,
     this.waves = false,
+    this.compact = false,
   });
-  final bool waves;
+  final bool waves, compact;
   final String title, value;
   final String? subtitle;
   final IconData icon;
@@ -33,7 +34,7 @@ class StatCard extends StatelessWidget {
                   colors: [Colors.white, accentColor.withValues(alpha: .07)],
                 ),
               ),
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(compact ? 12 : 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -49,7 +50,7 @@ class StatCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 16),
+            SizedBox(height: compact ? 4 : 16),
             Text(
               value,
               style: const TextStyle(
