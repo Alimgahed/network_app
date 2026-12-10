@@ -17,6 +17,7 @@ import 'package:network_app/core/services/ping_service.dart';
 import 'package:network_app/core/services/notification_service.dart';
 import 'package:network_app/core/theme/app_theme.dart';
 import 'package:network_app/core/widgets/app_shell.dart';
+import 'package:network_app/core/widgets/app_sidebar.dart';
 import 'package:network_app/database/drift_database.dart';
 import 'package:network_app/features/dashboard/presentation/screens/dashboard_screen.dart';
 import 'package:network_app/features/events/data/datasources/event_local_datasource.dart';
@@ -210,6 +211,20 @@ void main() {
             isNull,
             reason: '$route at $width $language',
           );
+          if (route == '/links' && width >= 700) {
+            await tester.tap(
+              find.descendant(
+                of: find.byType(AppSidebar),
+                matching: find.byIcon(Icons.menu_open),
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(find.byType(AppSidebar), findsNothing);
+            expect(tester.takeException(), isNull);
+            await tester.tap(find.byIcon(Icons.menu));
+            await tester.pumpAndSettle();
+            expect(find.byType(AppSidebar), findsOneWidget);
+          }
           await capture(route.substring(1));
           if (route == '/links' && links.isNotEmpty) {
             final grid = tester.widget<GridView>(find.byType(GridView));

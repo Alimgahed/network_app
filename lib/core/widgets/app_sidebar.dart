@@ -5,8 +5,9 @@ import 'package:network_app/core/theme/app_colors.dart';
 import 'package:network_app/l10n/app_localizations.dart';
 
 class AppSidebar extends StatelessWidget {
-  const AppSidebar({super.key, this.compact = false});
+  const AppSidebar({super.key, this.compact = false, this.onClose});
   final bool compact;
+  final VoidCallback? onClose;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -36,6 +37,15 @@ class AppSidebar extends StatelessWidget {
       child: SafeArea(
         child: Column(
           children: [
+            if (onClose != null)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: IconButton(
+                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+                  onPressed: onClose,
+                  icon: const Icon(Icons.menu_open, color: Colors.white),
+                ),
+              ),
             Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: compact ? 16 : 24,

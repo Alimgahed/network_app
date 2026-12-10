@@ -4,9 +4,18 @@ import 'package:network_app/core/routes/app_routes.dart';
 import 'package:network_app/core/widgets/app_sidebar.dart';
 import 'package:network_app/l10n/app_localizations.dart';
 
-class AppShell extends StatelessWidget {
+class AppShell extends StatefulWidget {
   const AppShell({super.key, required this.child});
   final Widget child;
+  @override
+  State<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends State<AppShell> {
+  bool _sidebarOpen = true;
+
+  void _toggleSidebar() => setState(() => _sidebarOpen = !_sidebarOpen);
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
@@ -26,8 +35,23 @@ class AppShell extends StatelessWidget {
         body: SafeArea(
           child: Row(
             children: [
-              if (c.maxWidth >= 700) AppSidebar(compact: c.maxWidth < 1100),
-              Expanded(child: child),
+              if (c.maxWidth >= 700 && _sidebarOpen)
+                AppSidebar(compact: c.maxWidth < 1100, onClose: _toggleSidebar),
+              if (c.maxWidth >= 700 && !_sidebarOpen)
+                SizedBox(
+                  width: 48,
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: IconButton(
+                      tooltip: MaterialLocalizations.of(
+                        context,
+                      ).openAppDrawerTooltip,
+                      onPressed: _toggleSidebar,
+                      icon: const Icon(Icons.menu),
+                    ),
+                  ),
+                ),
+              Expanded(child: widget.child),
             ],
           ),
         ),
